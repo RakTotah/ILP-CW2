@@ -5,6 +5,7 @@ import de.campusshop.dispatch.dto.ShipmentRecord;
 import de.campusshop.dispatch.dto.ShipmentSummary;
 import de.campusshop.dispatch.dto.TariffResponse;
 import de.campusshop.dispatch.model.RatedParcel;
+import de.campusshop.dispatch.model.Rating;
 import de.campusshop.dispatch.model.ShipmentItem;
 import de.campusshop.dispatch.model.Tariff;
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * Converts between the external tariff JSON, the internal model and the response DTOs.
  *
- * <p>TODO (student): implement the four methods — see CW2 spec §2.2 for the response shapes.
+ * <p>TOD(student): implement the four methods — see CW2 spec §2.2 for the response shapes.
  */
 @Component
 public class ManifestMapper {
@@ -33,6 +34,20 @@ public class ManifestMapper {
 
     /** One priced parcel. For an UNRATED parcel all tariff fields and the charge are null. */
     public ParcelCharge toParcelCharge(RatedParcel parcel) {
+        // TODO Unsure about the null thing in the comment above this function, recheck when most of the CW is done
+        if (parcel.rating() == Rating.UNRATED){
+            return new ParcelCharge(
+                    parcel.parcelNo(),
+                    null,
+                    null,
+                    parcel.weightKg(),
+                    null,
+                    null,
+                    null,
+                    null,
+                    parcel.rating()
+            );
+        }
         return new ParcelCharge(
                 parcel.parcelNo(),
                 parcel.tariffCode(),
@@ -48,6 +63,7 @@ public class ManifestMapper {
 
     /** The full registration response: the stored item plus every priced parcel. */
     public ShipmentRecord toRecord(ShipmentItem item, List<RatedParcel> parcels) {
+        // TODO Unsure
         return new ShipmentRecord(
                 item.shipmentRef(),
                 item.manifestNo(),
@@ -56,7 +72,8 @@ public class ManifestMapper {
                 item.registeredAt(),
                 item.state(),
                 parcels.size(),
-                parcels.stream().map(RatedParcel::charge).reduce(BigDecimal.ZERO, BigDecimal::add),
+                parcels.stream().filter(x -> x.rating() == Rating.RATED)
+                        .map(RatedParcel::charge).reduce(BigDecimal.ZERO, BigDecimal::add),
                 item.manifestKey(),
                 parcels.stream().map(this::toParcelCharge).toList()
         );
