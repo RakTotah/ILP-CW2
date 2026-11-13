@@ -9,6 +9,7 @@ import de.campusshop.dispatch.model.ShipmentItem;
 import de.campusshop.dispatch.model.Tariff;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -21,25 +22,58 @@ public class ManifestMapper {
 
     /** External tariff JSON to the internal {@link Tariff}. */
     public Tariff toTariff(TariffResponse response) {
-        // TODO: implement
-        throw new UnsupportedOperationException("TODO: implement ManifestMapper.toTariff");
+        return new Tariff(
+                response.tariffCode(),
+                response.serviceName(),
+                response.baseFee(),
+                response.pricePerKg(),
+                response.fuelSurchargeRate()
+        );
     }
 
     /** One priced parcel. For an UNRATED parcel all tariff fields and the charge are null. */
     public ParcelCharge toParcelCharge(RatedParcel parcel) {
-        // TODO: implement
-        throw new UnsupportedOperationException("TODO: implement ManifestMapper.toParcelCharge");
+        return new ParcelCharge(
+                parcel.parcelNo(),
+                parcel.tariffCode(),
+                parcel.tariff().serviceName(),
+                parcel.weightKg(),
+                parcel.tariff().baseFee(),
+                parcel.tariff().pricePerKg(),
+                parcel.tariff().fuelSurchargeRate(),
+                parcel.charge(),
+                parcel.rating()
+        );
     }
 
     /** The full registration response: the stored item plus every priced parcel. */
     public ShipmentRecord toRecord(ShipmentItem item, List<RatedParcel> parcels) {
-        // TODO: implement
-        throw new UnsupportedOperationException("TODO: implement ManifestMapper.toRecord");
+        return new ShipmentRecord(
+                item.shipmentRef(),
+                item.manifestNo(),
+                item.carrierId(),
+                item.dispatchDate(),
+                item.registeredAt(),
+                item.state(),
+                parcels.size(),
+                parcels.stream().map(RatedParcel::charge).reduce(BigDecimal.ZERO, BigDecimal::add),
+                item.manifestKey(),
+                parcels.stream().map(this::toParcelCharge).toList()
+        );
     }
 
     /** The stored item as returned by the read endpoints (no parcels). */
     public ShipmentSummary toSummary(ShipmentItem item) {
-        // TODO: implement
-        throw new UnsupportedOperationException("TODO: implement ManifestMapper.toSummary");
+        return new ShipmentSummary(
+                item.shipmentRef(),
+                item.manifestNo(),
+                item.carrierId(),
+                item.dispatchDate(),
+                item.registeredAt(),
+                item.state(),
+                item.parcelCount(),
+                item.totalCharge(),
+                item.manifestKey()
+        );
     }
 }
