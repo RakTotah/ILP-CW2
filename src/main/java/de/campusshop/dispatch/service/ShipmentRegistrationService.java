@@ -4,6 +4,8 @@ import de.campusshop.dispatch.client.TariffClient;
 import de.campusshop.dispatch.dto.DispatchManifest;
 import de.campusshop.dispatch.dto.ShipmentRecord;
 import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.model.ShipmentState;
 import de.campusshop.dispatch.repository.ManifestArchive;
 import de.campusshop.dispatch.repository.ShipmentRepository;
 import org.slf4j.Logger;
@@ -11,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.util.UUID;
 
 /**
  * Registers a validated manifest. Dependencies are wired for you through constructor injection.
@@ -47,6 +50,18 @@ public class ShipmentRegistrationService {
      */
     public ShipmentRecord register(DispatchManifest manifest, byte[] rawManifest) {
         // TODO: implement
-        throw new UnsupportedOperationException("TODO: implement ShipmentRegistrationService.register");
+        UUID manifestKey = UUID.randomUUID();
+        archive.archive(manifestKey.toString(), rawManifest);
+        UUID shipmentRef = UUID.randomUUID();
+        ShipmentItem item = new ShipmentItem(
+                shipmentRef.toString(),
+                manifest.manifestNo(),
+                manifest.carrier().carrierId(),
+                manifest.dispatchDate(),
+                clock.instant(),
+                ShipmentState.REGISTERED,
+                manifest.parcels().size(),
+                calculator.charge()
+        )
     }
 }

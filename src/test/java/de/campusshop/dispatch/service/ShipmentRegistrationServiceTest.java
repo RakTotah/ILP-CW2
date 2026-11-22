@@ -1,7 +1,13 @@
 package de.campusshop.dispatch.service;
 
 import de.campusshop.dispatch.client.TariffClient;
+import de.campusshop.dispatch.dto.CarrierDto;
+import de.campusshop.dispatch.dto.DispatchManifest;
 import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.RatedParcel;
+import de.campusshop.dispatch.model.Rating;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.model.Tariff;
 import de.campusshop.dispatch.repository.ManifestArchive;
 import de.campusshop.dispatch.repository.ShipmentRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,9 +17,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.jar.Manifest;
+
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for {@link ShipmentRegistrationService} with <b>mocked</b> repository, archive and
@@ -48,10 +63,18 @@ class ShipmentRegistrationServiceTest {
     }
 
     @Test
-    @Disabled("TODO: implement")
     void unknownTariffLeavesTheParcelUnrated() {
         // TODO: make tariffClient.findTariff(...) return Optional.empty() for one parcel and assert it is
         //       UNRATED, still counted in parcelCount and left out of totalCharge
+        when(tariffClient.findTariff("321")).thenReturn(Optional.empty());
+        RatedParcel parcel = new RatedParcel(
+                1234,
+                "321",
+                BigDecimal.valueOf(23),
+                tariffClient.findTariff("321").orElse(null),
+                null
+        );
+        assertThat(parcel.rating()).isEqualByComparingTo(Rating.UNRATED);
     }
 
     @Test

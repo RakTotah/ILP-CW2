@@ -39,6 +39,7 @@ public class RestTariffClient implements TariffClient {
     @Override
     public Optional<Tariff> findTariff(String tariffCode) {
         // TODO: implement
+        restClient.get();
         throw new UnsupportedOperationException("TODO: implement RestTariffClient.findTariff");
     }
 }

@@ -1,13 +1,19 @@
 package de.campusshop.dispatch.repository;
 
 import de.campusshop.dispatch.config.DispatchProperties;
+import de.campusshop.dispatch.exception.ShipmentNotFoundException;
 import de.campusshop.dispatch.model.ShipmentItem;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+
+import static com.fasterxml.jackson.databind.type.LogicalType.Map;
 
 /**
  * DynamoDB implementation of {@link ShipmentRepository}. The table and both GSIs are pre-created by
@@ -39,14 +45,26 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public void put(ShipmentItem item) {
-        // TODO: implement (PutItem; write totalCharge with toPlainString())
+        Map<String, AttributeValue> itemMap = new HashMap<>();
+        itemMap.put("shipmentRef", AttributeValue.builder().s(item.shipmentRef()).build());
+        itemMap.put("manifestNo", AttributeValue.builder().s(item.manifestNo()).build());
+        itemMap.put("carrierId", AttributeValue.builder().s(item.carrierId()).build());
+        itemMap.put("dispatchDate", AttributeValue.builder().s(item.dispatchDate().toString()).build());
+        itemMap.put("registeredAt", AttributeValue.builder().s(item.registeredAt().toString()).build());
+        itemMap.put("state", AttributeValue.builder().s(item.state().toString()).build());
+        itemMap.put("parcelCount", AttributeValue.builder().n(String.valueOf(item.parcelCount())).build());
+        itemMap.put("totalCharge", AttributeValue.builder().n(String.valueOf(item.totalCharge())).build());
+        itemMap.put("manifestKey", AttributeValue.builder().s(item.manifestKey()).build());
+
+        // TODO Check if item already exists, through shipmentRef or manifestKey maybe?
+        dynamo.putItem(PutItemRequest.builder().tableName(table).item(itemMap).build());
         throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.put");
     }
 
     @Override
     public Optional<ShipmentItem> get(String shipmentRef) {
-        // TODO: implement (GetItem)
-        throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.get");
+        // TODO: Unsure
+        return dynamo.getItem(GetItemRequest.builder().attributesToGet(shipmentRef).build()).getValueForField("Unsure here", ShipmentItem.class);
     }
 
     @Override

@@ -39,6 +39,7 @@ class ShipmentApiIntegrationTest {
     @Disabled("TODO: implement")
     void invalidManifestsAreRejected() {
         // TODO: missing carrier.carrierId, invalid contactEmail, empty parcels, weightKg <= 0 -> 400
+
     }
 
     @Test
