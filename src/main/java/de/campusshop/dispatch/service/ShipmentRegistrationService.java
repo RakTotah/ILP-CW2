@@ -2,23 +2,27 @@ package de.campusshop.dispatch.service;
 
 import de.campusshop.dispatch.client.TariffClient;
 import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
 import de.campusshop.dispatch.dto.ShipmentRecord;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
 import de.campusshop.dispatch.mapper.ManifestMapper;
-import de.campusshop.dispatch.model.ShipmentItem;
-import de.campusshop.dispatch.model.ShipmentState;
+import de.campusshop.dispatch.model.*;
 import de.campusshop.dispatch.repository.ManifestArchive;
 import de.campusshop.dispatch.repository.ShipmentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Registers a validated manifest. Dependencies are wired for you through constructor injection.
  *
- * <p>TODO (student): implement {@link #register} in the order of CW2 spec §4.0 — duplicate check,
+ * <p>TOD(student): implement {@link #register} in the order of CW2 spec §4.0 — duplicate check,
  * archive in S3, price every parcel, index in DynamoDB, and remove the archived object again if the
  * DynamoDB write fails.
  */
@@ -49,10 +53,28 @@ public class ShipmentRegistrationService {
      * @param rawManifest the request body exactly as received; this is what goes to S3
      */
     public ShipmentRecord register(DispatchManifest manifest, byte[] rawManifest) {
-        // TODO: implement
+        if (shipments.manifestExists(manifest.manifestNo())){
+            log.error("Tried to register manifest {}, but it already exists", manifest.manifestNo());
+            throw new DuplicateManifestException(manifest.manifestNo());
+        }
         UUID manifestKey = UUID.randomUUID();
         archive.archive(manifestKey.toString(), rawManifest);
         UUID shipmentRef = UUID.randomUUID();
+
+        List<RatedParcel> parcels = new java.util.ArrayList<>();
+        int i = 0;
+        for (ParcelDto parcelDto : manifest.parcels()){
+            i++;
+            Optional<Tariff> tariff = tariffClient.findTariff(parcelDto.tariffCode());
+            parcels.add(new RatedParcel(
+                    i,
+                    parcelDto.tariffCode(),
+                    parcelDto.weightKg(),
+                    tariff.orElse(null),
+                    tariff.isPresent()?calculator.charge(tariff.get(), parcelDto.weightKg()):null
+            ));
+        }
+
         ShipmentItem item = new ShipmentItem(
                 shipmentRef.toString(),
                 manifest.manifestNo(),
@@ -61,7 +83,19 @@ public class ShipmentRegistrationService {
                 clock.instant(),
                 ShipmentState.REGISTERED,
                 manifest.parcels().size(),
-                calculator.charge()
-        )
+                parcels.stream()
+                        .map(x -> x.charge()!=null?x.charge():BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add),
+                manifestKey.toString()
+        );
+        try {
+            shipments.put(item);
+            log.info("Successfully registered manifest {} and was given the key {}", manifest.manifestNo(), manifestKey);
+            return mapper.toRecord(item, parcels);
+        } catch (Exception e) {
+            log.error("Managed to archive manifest {}, but the database write failed", manifest.manifestNo());
+            archive.remove(manifestKey.toString());
+			throw new RuntimeException("Couldn't register manifest.");
+		}
     }
 }

@@ -1,5 +1,6 @@
 package de.campusshop.dispatch.client;
 
+import de.campusshop.dispatch.dto.TariffResponse;
 import de.campusshop.dispatch.mapper.ManifestMapper;
 import de.campusshop.dispatch.model.Tariff;
 import org.slf4j.Logger;
@@ -16,7 +17,7 @@ import java.util.Optional;
  * <p>Base URL and timeouts are already set on the injected {@link RestClient} in
  * {@link de.campusshop.dispatch.config.TariffClientConfig}.
  *
- * <p>TODO (student): implement {@link #findTariff(String)} — see CW2 spec §3.
+ * <p>TOD(student): implement {@link #findTariff(String)} — see CW2 spec §3.
  */
 @Component
 @ConditionalOnProperty(name = "tariff-service.mode", havingValue = "rest", matchIfMissing = true)
@@ -38,8 +39,14 @@ public class RestTariffClient implements TariffClient {
      */
     @Override
     public Optional<Tariff> findTariff(String tariffCode) {
-        // TODO: implement
-        restClient.get();
-        throw new UnsupportedOperationException("TODO: implement RestTariffClient.findTariff");
+        try {
+            TariffResponse response = restClient.get()
+                    .uri(String.format("/tariffs/%s", tariffCode))
+                    .retrieve()
+                    .body(TariffResponse.class);
+            return Optional.of(mapper.toTariff(response));
+        } catch (Exception e) {
+			return Optional.empty();
+		}
     }
 }

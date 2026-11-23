@@ -9,7 +9,11 @@ import java.math.BigDecimal;
  * @param tariff   the resolved tariff, or {@code null} when the parcel is {@link Rating#UNRATED}
  * @param charge   the computed charge, or {@code null} when unrated
  */
-public record RatedParcel(int parcelNo, String tariffCode, BigDecimal weightKg, Tariff tariff, BigDecimal charge) {
+public record RatedParcel(int parcelNo,
+                          String tariffCode,
+                          BigDecimal weightKg,
+                          Tariff tariff,
+                          BigDecimal charge) {
 
     public Rating rating() {
         return tariff == null ? Rating.UNRATED : Rating.RATED;

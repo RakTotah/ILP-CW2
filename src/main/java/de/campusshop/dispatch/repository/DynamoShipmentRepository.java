@@ -1,6 +1,7 @@
 package de.campusshop.dispatch.repository;
 
 import de.campusshop.dispatch.config.DispatchProperties;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
 import de.campusshop.dispatch.exception.ShipmentNotFoundException;
 import de.campusshop.dispatch.model.ShipmentItem;
 import org.springframework.context.annotation.Profile;
@@ -56,27 +57,29 @@ public class DynamoShipmentRepository implements ShipmentRepository {
         itemMap.put("totalCharge", AttributeValue.builder().n(String.valueOf(item.totalCharge())).build());
         itemMap.put("manifestKey", AttributeValue.builder().s(item.manifestKey()).build());
 
-        // TODO Check if item already exists, through shipmentRef or manifestKey maybe?
+        if (this.manifestExists(item.manifestNo())){
+            throw new DuplicateManifestException(String.format("Manifest %s already exists", item.manifestNo()));
+        }
         dynamo.putItem(PutItemRequest.builder().tableName(table).item(itemMap).build());
-        throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.put");
     }
 
     @Override
     public Optional<ShipmentItem> get(String shipmentRef) {
-        // TODO: Unsure
-        return dynamo.getItem(GetItemRequest.builder().attributesToGet(shipmentRef).build()).getValueForField("Unsure here", ShipmentItem.class);
+        // TODO: Unsure, probably wrong
+        return dynamo.getItem(GetItemRequest.builder().attributesToGet(shipmentRef).build()).getValueForField("shipmentRef", ShipmentItem.class);
     }
 
     @Override
     public boolean manifestExists(String manifestNo) {
-        // TODO: implement (Query on manifest-index)
-        throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.manifestExists");
+        // TODO: Unsure
+        return dynamo.getItem(GetItemRequest.builder().attributesToGet(manifestNo).build()).getValueForField("manifestNo", ShipmentItem.class).isPresent();
     }
 
     @Override
     public List<ShipmentItem> listByCarrier(String carrierId) {
         // TODO: implement (Query on carrier-dispatch-index, oldest dispatchDate first)
-        throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.listByCarrier");
+//        List<ShipmentItem> items = dynamo.query(QueryRequest.builder().keyConditionExpression(String.format("carrierId = %s", carrierId)).build()).items();
+        return List.of();
     }
 
     @Override

@@ -3,6 +3,7 @@ package de.campusshop.dispatch.service;
 import de.campusshop.dispatch.client.TariffClient;
 import de.campusshop.dispatch.dto.CarrierDto;
 import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
 import de.campusshop.dispatch.mapper.ManifestMapper;
 import de.campusshop.dispatch.model.RatedParcel;
 import de.campusshop.dispatch.model.Rating;
@@ -28,6 +29,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.jar.Manifest;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -56,10 +59,52 @@ class ShipmentRegistrationServiceTest {
     }
 
     @Test
-    @Disabled("TODO: implement")
     void registersArchivesAndIndexesAShipment() {
         // TODO: stub tariffClient.findTariff(...), call register(...), assert the charges, the total and
         //       that archive.archive(...) and shipments.put(...) were called
+        Tariff tempTariff = new Tariff(
+                "123",
+                "superService",
+                BigDecimal.TEN,
+                BigDecimal.TWO,
+                BigDecimal.ONE
+        );
+        when(tariffClient.findTariff("123")).thenReturn(Optional.of(tempTariff));
+
+        tempTariff = new Tariff(
+                "321",
+                "superService",
+                BigDecimal.TWO,
+                BigDecimal.TEN,
+                BigDecimal.ONE
+        );
+        when(tariffClient.findTariff("321")).thenReturn(Optional.of(tempTariff));
+
+        DispatchManifest tempMan = new DispatchManifest(
+                "321",
+                new CarrierDto(
+                        "carrier123",
+                        "superService",
+                        "carrier123@carried.com"
+                ),
+                LocalDate.now(),
+                "randomWarehouse",
+                List.of(
+                        new ParcelDto(
+                               "123",
+                               BigDecimal.valueOf(12)
+                        ),
+                        new ParcelDto(
+                                "321",
+                                BigDecimal.TEN
+                        )
+                )
+        );
+
+        assertThat()
+        service.register(tempMan, new byte[0]);
+        verify(archive).archive(anyString(), any());
+        verify(shipments).put(any(ShipmentItem.class));
     }
 
     @Test
