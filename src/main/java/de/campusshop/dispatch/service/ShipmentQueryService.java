@@ -21,7 +21,7 @@ import java.util.List;
  * <p>TOD(student): implement the four methods and document your deletion policy here — see
  * CW2 spec §2.1.
  * // TODO: Double-check deletion policy
- * Deletion policy: Since the manifest is only accessed through existing (non-deleted) shipment items, such manifests will never be accessed if those items are deleted, meaning that there is no loss of functionality if they are retained.
+ * Deletion policy: Since each manifest is associated with one shipment item, there is no reason to keep it in memory once the item is deleted..
  */
 @Service
 public class ShipmentQueryService {
@@ -44,9 +44,16 @@ public class ShipmentQueryService {
 
     /** Oldest dispatchDate first. */
     public List<ShipmentSummary> listByCarrier(String carrierId) {
-        List<ShipmentItem> temp = shipments.listByCarrier(carrierId);
-        temp.sort(Comparator.comparing(ShipmentItem::dispatchDate));
-        return temp.stream().map(mapper::toSummary).toList();
+        List<ShipmentSummary> temp = new java.util.ArrayList<>(shipments.listByCarrier(carrierId).stream().map(mapper::toSummary).toList());
+        temp.sort(new Comparator<ShipmentSummary>() {
+			public int compare(ShipmentSummary s1, ShipmentSummary s2) {
+				if (s1.dispatchDate().isBefore(s2.dispatchDate())) {
+					return -1;
+				}
+				return 1;
+			}
+		});
+        return temp;
     }
 
     /** The archived manifest bytes. */
@@ -60,7 +67,8 @@ public class ShipmentQueryService {
         String key = shipments.get(shipmentRef).orElseThrow(() -> new ShipmentNotFoundException(String.format("No shipment reference number of %s exists", shipmentRef))).manifestKey();
         // Remove shipment
         shipments.remove(shipmentRef);
-
-        // Manifest retained
+        // Remove manifest
+        archive.remove(key);
+        log.info("Deleted the shipment {} and the manifest {} associated with it", shipmentRef, key);
     }
 }

@@ -101,7 +101,7 @@ class ShipmentRegistrationServiceTest {
                 )
         );
 
-        assertThat()
+//        assertThat()
         service.register(tempMan, new byte[0]);
         verify(archive).archive(anyString(), any());
         verify(shipments).put(any(ShipmentItem.class));
