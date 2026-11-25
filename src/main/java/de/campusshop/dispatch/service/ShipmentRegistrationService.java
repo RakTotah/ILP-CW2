@@ -58,9 +58,9 @@ public class ShipmentRegistrationService {
             throw new DuplicateManifestException(manifest.manifestNo());
         }
         log.info("Shipment does not exist, so can be added");
-        UUID manifestKey = UUID.randomUUID();
-        archive.archive(manifestKey.toString(), rawManifest);
         UUID shipmentRef = UUID.randomUUID();
+        String manifestKey = "manifests/" + manifest.carrier().carrierId() + "/" + shipmentRef + ".json";
+        archive.archive(manifestKey, rawManifest);
 
         List<RatedParcel> parcels = new java.util.ArrayList<>();
         int i = 0;
@@ -87,7 +87,7 @@ public class ShipmentRegistrationService {
                 parcels.stream()
                         .map(x -> x.charge()!=null?x.charge():BigDecimal.ZERO)
                         .reduce(BigDecimal.ZERO, BigDecimal::add),
-                manifestKey.toString()
+				manifestKey
         );
         try {
             shipments.put(item);
@@ -95,7 +95,7 @@ public class ShipmentRegistrationService {
             return mapper.toRecord(item, parcels);
         } catch (Exception e) {
             log.error("Managed to archive manifest {}, but the database write failed", manifest.manifestNo());
-            archive.remove(manifestKey.toString());
+            archive.remove(manifestKey);
 			throw new RuntimeException("Couldn't register manifest.");
 		}
     }
