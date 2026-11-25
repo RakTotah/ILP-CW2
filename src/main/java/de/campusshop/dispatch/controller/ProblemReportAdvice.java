@@ -75,7 +75,7 @@ public class ProblemReportAdvice {
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemReport> unexpected(Exception ex, HttpServletRequest request) {
         log.error("Unexpected failure on {} {}", request.getMethod(), request.getRequestURI(), ex);
-        return report(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Unexpected server error", request, List.of());
+        return report(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", String.format("Unexpected server error : %s", ex.getMessage()), request, List.of());
     }
 
     private ResponseEntity<ProblemReport> report(HttpStatusCode status, String errorCode, String detail,

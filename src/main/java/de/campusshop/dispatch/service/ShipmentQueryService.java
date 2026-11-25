@@ -44,16 +44,7 @@ public class ShipmentQueryService {
 
     /** Oldest dispatchDate first. */
     public List<ShipmentSummary> listByCarrier(String carrierId) {
-        List<ShipmentSummary> temp = new java.util.ArrayList<>(shipments.listByCarrier(carrierId).stream().map(mapper::toSummary).toList());
-        temp.sort(new Comparator<ShipmentSummary>() {
-			public int compare(ShipmentSummary s1, ShipmentSummary s2) {
-				if (s1.dispatchDate().isBefore(s2.dispatchDate())) {
-					return -1;
-				}
-				return 1;
-			}
-		});
-        return temp;
+        return shipments.listByCarrier(carrierId).stream().map(mapper::toSummary).toList();
     }
 
     /** The archived manifest bytes. */

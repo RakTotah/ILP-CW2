@@ -78,6 +78,5 @@ public class S3ManifestArchive implements ManifestArchive {
             // TODO Verify that this is the right exception
             throw new ShipmentNotFoundException(e.getMessage());
         }
-        throw new UnsupportedOperationException("TODO: implement S3ManifestArchive.remove");
     }
 }

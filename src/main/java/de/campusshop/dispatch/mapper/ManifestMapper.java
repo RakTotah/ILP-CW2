@@ -23,16 +23,19 @@ import java.util.Map;
 public class ManifestMapper {
 
     public ShipmentItem mapToItem(Map<String, AttributeValue> response){
+        for (String key : response.keySet()){
+            System.out.printf("%s: %s%n", key, response.get(key).s());
+        }
         return new ShipmentItem(
-                response.get("shipmentRef").toString(),
-                response.get("manifestNo").toString(),
-                response.get("carrierId").toString(),
-                LocalDate.parse(response.get("dispatchDate").toString()),
-                Instant.parse(response.get("registeredAt").toString()),
+                response.get("shipmentRef").s(),
+                response.get("manifestNo").s(),
+                response.get("carrierId").s(),
+                LocalDate.parse(response.get("dispatchDate").s()),
+                Instant.parse(response.get("registeredAt").s()),
                 ShipmentState.REGISTERED,
-        Integer.parseInt(response.get("parcelCount").toString()),
-        new BigDecimal(response.get("totalCharge").toString()),
-        response.get("manifestKey").toString()
+        Integer.parseInt(response.get("parcelCount").n()),
+        new BigDecimal(response.get("totalCharge").n()),
+        response.get("manifestKey").s()
         );
     }
 

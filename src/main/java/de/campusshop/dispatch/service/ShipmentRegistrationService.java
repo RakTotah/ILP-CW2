@@ -57,6 +57,7 @@ public class ShipmentRegistrationService {
             log.error("Tried to register manifest {}, but it already exists", manifest.manifestNo());
             throw new DuplicateManifestException(manifest.manifestNo());
         }
+        log.info("Shipment does not exist, so can be added");
         UUID manifestKey = UUID.randomUUID();
         archive.archive(manifestKey.toString(), rawManifest);
         UUID shipmentRef = UUID.randomUUID();

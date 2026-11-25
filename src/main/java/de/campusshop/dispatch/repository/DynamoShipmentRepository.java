@@ -10,10 +10,7 @@ import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.*;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * DynamoDB implementation of {@link ShipmentRepository}. The table and both GSIs are pre-created by
@@ -47,27 +44,29 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public void put(ShipmentItem item) {
-        if (this.manifestExists(item.manifestNo())){
-            throw new DuplicateManifestException(String.format("Manifest %s already exists", item.manifestNo()));
-        }
 
         Map<String, AttributeValue> itemMap = new HashMap<>();
-        itemMap.put("shipmentRef", AttributeValue.builder().s(item.shipmentRef()).build());
+        itemMap.put("shipmentRef", AttributeValue.fromS(item.shipmentRef()));
         itemMap.put("manifestNo", AttributeValue.builder().s(item.manifestNo()).build());
         itemMap.put("carrierId", AttributeValue.builder().s(item.carrierId()).build());
         itemMap.put("dispatchDate", AttributeValue.builder().s(item.dispatchDate().toString()).build());
         itemMap.put("registeredAt", AttributeValue.builder().s(item.registeredAt().toString()).build());
         itemMap.put("state", AttributeValue.builder().s(item.state().toString()).build());
         itemMap.put("parcelCount", AttributeValue.builder().n(String.valueOf(item.parcelCount())).build());
-        itemMap.put("totalCharge", AttributeValue.builder().n(String.valueOf(item.totalCharge())).build());
+        itemMap.put("totalCharge", AttributeValue.builder().n(item.totalCharge().toPlainString()).build());
         itemMap.put("manifestKey", AttributeValue.builder().s(item.manifestKey()).build());
 
-        dynamo.putItem(
-                PutItemRequest.builder()
-                .tableName(table)
-                .item(itemMap)
-                        .build()
-        );
+        try {
+            dynamo.putItem(
+                    PutItemRequest.builder()
+                            .tableName(table)
+                            .item(itemMap)
+                            .conditionExpression("attribute_not_exists(shipmentRef)")
+                            .build()
+            );
+        } catch (ConditionalCheckFailedException e) {
+			throw new DuplicateManifestException(String.format("Manifest %s exists", item.manifestNo()));
+		}
     }
 
     @Override
@@ -97,28 +96,42 @@ public class DynamoShipmentRepository implements ShipmentRepository {
     @Override
     public boolean manifestExists(String manifestNo) {
         // TODO: Unsure
-        Map<String, AttributeValue> searchAttribute = Map.of(
-                "manifestNo",
-                AttributeValue.builder().s(manifestNo).build()
-        );
-        return dynamo.getItem(GetItemRequest.builder()
-                .tableName(table)
-                .key(searchAttribute)
-                .consistentRead(true)
-                .build())
-                .hasItem();
+        return !dynamo.query(QueryRequest.builder().tableName(table)
+				.keyConditionExpression("manifestNo = :manNo")
+                        .indexName(MANIFEST_INDEX)
+				.expressionAttributeValues(Map.of(":manNo", AttributeValue.fromS(manifestNo)))
+				.build()).items().isEmpty();
     }
 
     @Override
     public List<ShipmentItem> listByCarrier(String carrierId) {
         // TODO: implement (Query on carrier-dispatch-index, oldest dispatchDate first)
-//        List<ShipmentItem> items = dynamo.query(QueryRequest.builder().keyConditionExpression(String.format("carrierId = %s", carrierId)).build());
-        return List.of();
+        List<ShipmentItem> items = new ArrayList<>(dynamo.query(
+				QueryRequest.builder()
+                        .tableName(table)
+						.keyConditionExpression("carrierId = :carID")
+                        .expressionAttributeValues(Map.of(":carID", AttributeValue.fromS(carrierId)))
+						.indexName(CARRIER_DISPATCH_INDEX)
+						.build()
+		).items().stream().map(mapper::mapToItem).toList());
+        if (items.size() > 1) {
+            items.sort((o1, o2) -> o1.dispatchDate().isBefore(o2.dispatchDate()) ? 1 : -1);
+        }
+        return items;
     }
 
     @Override
     public void remove(String shipmentRef) {
         // TODO: implement (DeleteItem)
-        throw new UnsupportedOperationException("TODO: implement DynamoShipmentRepository.remove");
+        try {
+            dynamo.deleteItem(
+                    DeleteItemRequest.builder()
+                            .key(Map.of("shipmentRef", AttributeValue.fromS(shipmentRef)))
+                            .tableName(table)
+                            .build()
+            );
+        } catch (ResourceNotFoundException e) {
+			throw new ShipmentNotFoundException(shipmentRef);
+		}
     }
 }
