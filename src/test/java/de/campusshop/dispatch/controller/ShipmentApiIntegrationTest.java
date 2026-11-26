@@ -1,9 +1,11 @@
 package de.campusshop.dispatch.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.campusshop.dispatch.dto.CarrierDto;
 import de.campusshop.dispatch.dto.DispatchManifest;
 import de.campusshop.dispatch.dto.ParcelDto;
+import de.campusshop.dispatch.model.ShipmentItem;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -272,5 +275,111 @@ class ShipmentApiIntegrationTest {
 ] }'
                                 """)
         ).andExpect(status().is(409));
+    }
+
+    @Test
+    void listByCarrierSortsByOldestDispatchDate() throws Exception {
+
+        // We post 3 identical manifests, with the only difference being the manifestNo and the dispatchDate.
+        // The dates are set up in a way that the correct sort would list shipments 1, 2, and 3 in that order.
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"2"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"3"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-12-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"1"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-15"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        List<HashMap<String, String>> items = new ObjectMapper().readValue(
+                (mvc.perform(
+                                get("/carriers/" + "300" + "/shipments"))
+                        .andExpect(status().is(200)))
+                        .andReturn().getResponse().getContentAsString(),
+                new TypeReference<List<HashMap<String,String>>>() {}
+        );
+
+        assertEquals(List.of(1,2,3), items.stream()
+                .map(x -> Integer.parseInt(x.get("manifestNo")))
+                .toList());
     }
 }
