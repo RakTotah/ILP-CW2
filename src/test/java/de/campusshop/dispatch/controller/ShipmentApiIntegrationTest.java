@@ -82,7 +82,7 @@ class ShipmentApiIntegrationTest {
         // Get requests
         mvc.perform(get(("/shipments/" + shipmentRef))).andExpect(status().is(200));
         mvc.perform(get(("/shipments/" + shipmentRef + "/manifest"))).andExpect(status().is(200));
-        System.out.println(mvc.perform(get(("/carriers/" + carrierId + "/shipments"))).andExpect(status().is(200)).andReturn().getResponse().getContentAsString());
+        mvc.perform(get(("/carriers/" + carrierId + "/shipments"))).andExpect(status().is(200));
 
         // Delete shipment
         mvc.perform(delete(("/shipments/" + shipmentRef))).andExpect(status().is(204));
@@ -93,9 +93,121 @@ class ShipmentApiIntegrationTest {
     }
 
     @Test
-    @Disabled("TODO: implement")
-    void invalidManifestsAreRejected() {
-        // TODO: missing carrier.carrierId, invalid contactEmail, empty parcels, weightKg <= 0 -> 400
+    void invalidManifestsAreRejected() throws Exception {
+
+        // Missing carrierId
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+""
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        ).andExpect(status().is(400));
+
+
+        // Invalid contactEmail
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+"9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"youtube.com" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        ).andExpect(status().is(400));
+
+        // Empty parcels
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+"9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [] }'
+                                """)
+        ).andExpect(status().is(400));
+
+        // Weight of a parcel is <=0
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+"9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": -100.0 }
+] }'
+                                """)
+        ).andExpect(status().is(400));
     }
 
     @Test
