@@ -80,7 +80,6 @@ public class ManifestMapper {
 
     /** The full registration response: the stored item plus every priced parcel. */
     public ShipmentRecord toRecord(ShipmentItem item, List<RatedParcel> parcels) {
-        // TODO Unsure
         return new ShipmentRecord(
                 item.shipmentRef(),
                 item.manifestNo(),

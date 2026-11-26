@@ -21,7 +21,7 @@ import java.util.List;
  * <p>TOD(student): implement the four methods and document your deletion policy here — see
  * CW2 spec §2.1.
  * // TODO: Double-check deletion policy
- * Deletion policy: Since each manifest is associated with one shipment item, there is no reason to keep it in memory once the item is deleted..
+ * Deletion policy: Since each manifest is associated with one shipment item, there is no reason to keep it in memory once the item is deleted.
  */
 @Service
 public class ShipmentQueryService {

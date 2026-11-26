@@ -1,5 +1,9 @@
 package de.campusshop.dispatch.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.campusshop.dispatch.dto.CarrierDto;
+import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,8 +11,17 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.ResultActions;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -29,22 +42,123 @@ class ShipmentApiIntegrationTest {
     }
 
     @Test
-    @Disabled("TODO: implement")
-    void registerReadListAndDelete() {
-        // TODO: POST /dispatch/manifests (201), then GET /shipments/{ref}, GET /shipments/{ref}/manifest,
-        //       GET /carriers/{carrierId}/shipments and DELETE /shipments/{ref}; finally expect 404
+    void registerReadListAndDelete() throws Exception {
+
+        // Post shipment
+        MvcResult response = mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"1"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+                        )
+                .andExpect(status().is(201)).andReturn();
+        String shipmentRef = new ObjectMapper()
+                .readValue(response.getResponse().getContentAsString(), HashMap.class).get("shipmentRef").toString();
+        String carrierId = new ObjectMapper()
+                .readValue(response.getResponse().getContentAsString(), HashMap.class).get("carrierId").toString();
+
+        // Get requests
+        mvc.perform(get(("/shipments/" + shipmentRef))).andExpect(status().is(200));
+        mvc.perform(get(("/shipments/" + shipmentRef + "/manifest"))).andExpect(status().is(200));
+        System.out.println(mvc.perform(get(("/carriers/" + carrierId + "/shipments"))).andExpect(status().is(200)).andReturn().getResponse().getContentAsString());
+
+        // Delete shipment
+        mvc.perform(delete(("/shipments/" + shipmentRef))).andExpect(status().is(204));
+
+        // Check if the shipment and its manifest were deleted from DynamoDB and s3 respectively
+        mvc.perform(get(("/shipments/" + shipmentRef))).andExpect(status().is(404));
+        mvc.perform(get(("/shipments/" + shipmentRef + "/manifest"))).andExpect(status().is(404));
     }
 
     @Test
     @Disabled("TODO: implement")
     void invalidManifestsAreRejected() {
         // TODO: missing carrier.carrierId, invalid contactEmail, empty parcels, weightKg <= 0 -> 400
-
     }
 
     @Test
-    @Disabled("TODO: implement")
-    void duplicateManifestIsAConflict() {
-        // TODO: register the same manifestNo twice -> 409 DUPLICATE_MANIFEST
+    void duplicateManifestIsAConflict() throws Exception {
+
+        // Post first shipment, expected to work normally
+        mvc.perform(
+                        post("/dispatch/manifests")
+                                .header("Content-Type", "application/json")
+                                .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+"9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+                ).andExpect(status().is(201));
+
+        // Post the same shipment again, expected to return with 409
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a"
+,
+"carrier": {
+"carrierId":
+"9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        ).andExpect(status().is(409));
     }
 }

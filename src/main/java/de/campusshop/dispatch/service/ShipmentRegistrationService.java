@@ -57,7 +57,6 @@ public class ShipmentRegistrationService {
             log.error("Tried to register manifest {}, but it already exists", manifest.manifestNo());
             throw new DuplicateManifestException(manifest.manifestNo());
         }
-        log.info("Shipment does not exist, so can be added");
         UUID shipmentRef = UUID.randomUUID();
         String manifestKey = "manifests/" + manifest.carrier().carrierId() + "/" + shipmentRef + ".json";
         archive.archive(manifestKey, rawManifest);
@@ -94,7 +93,7 @@ public class ShipmentRegistrationService {
             log.info("Successfully registered manifest {} and was given the key {}", manifest.manifestNo(), manifestKey);
             return mapper.toRecord(item, parcels);
         } catch (Exception e) {
-            log.error("Managed to archive manifest {}, but the database write failed", manifest.manifestNo());
+            log.error("Managed to archive manifest {}, but the database write failed. Removing archive", manifest.manifestNo());
             archive.remove(manifestKey);
 			throw new RuntimeException("Couldn't register manifest.");
 		}

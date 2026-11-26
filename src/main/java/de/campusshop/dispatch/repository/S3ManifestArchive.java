@@ -34,14 +34,12 @@ public class S3ManifestArchive implements ManifestArchive {
     /** PutObject: the exact bytes, content type application/json. */
     @Override
     public void archive(String manifestKey, byte[] manifest) {
-        // TODO: Unsure
         try {
             s3.getObject(GetObjectRequest.builder()
                     .responseContentType("application/json")
                     .bucket(bucket)
                     .key(manifestKey)
                     .build());
-            // TODO Recheck that this is the correct error
             throw new DuplicateManifestException(String.format("Manifest of key %s already exists.", manifestKey));
         }
         catch (NoSuchKeyException e) {
@@ -58,7 +56,6 @@ public class S3ManifestArchive implements ManifestArchive {
     /** GetObject: the stored bytes, or empty when the key does not exist. */
     @Override
     public Optional<byte[]> fetch(String manifestKey) {
-        // TODO: Unsure
         ResponseInputStream<GetObjectResponse> response = s3.getObject(GetObjectRequest.builder().bucket(bucket).key(manifestKey).build());
         try {
             return Optional.of(response.readAllBytes());
@@ -70,7 +67,6 @@ public class S3ManifestArchive implements ManifestArchive {
     /** DeleteObject. */
     @Override
     public void remove(String manifestKey) {
-        // TODO: Unsure
         try {
             s3.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(manifestKey).build());
         }

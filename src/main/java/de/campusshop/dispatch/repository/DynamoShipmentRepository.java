@@ -23,7 +23,7 @@ import java.util.*;
  *   <li>{@code carrier-dispatch-index}: partition key {@code carrierId}, sort key {@code dispatchDate}.</li>
  * </ul>
  *
- * <p>TODO (student): implement the five methods — see CW2 spec §4.2 and Appendix D.
+ * <p>TOD(student): implement the five methods — see CW2 spec §4.2 and Appendix D.
  */
 @Repository
 @Profile("!inmemory")
@@ -71,7 +71,6 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public Optional<ShipmentItem> get(String shipmentRef) {
-        // TODO: Unsure, probably wrong
         Map<String, AttributeValue> searchAttribute = Map.of(
                 "shipmentRef",
                 AttributeValue.builder().s(shipmentRef).build()
@@ -95,7 +94,6 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public boolean manifestExists(String manifestNo) {
-        // TODO: Unsure
         return !dynamo.query(QueryRequest.builder().tableName(table)
 				.keyConditionExpression("manifestNo = :manNo")
                         .indexName(MANIFEST_INDEX)
@@ -105,7 +103,6 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public List<ShipmentItem> listByCarrier(String carrierId) {
-        // TODO: implement (Query on carrier-dispatch-index, oldest dispatchDate first)
         List<ShipmentItem> items = new ArrayList<>(dynamo.query(
 				QueryRequest.builder()
                         .tableName(table)
@@ -122,7 +119,6 @@ public class DynamoShipmentRepository implements ShipmentRepository {
 
     @Override
     public void remove(String shipmentRef) {
-        // TODO: implement (DeleteItem)
         try {
             dynamo.deleteItem(
                     DeleteItemRequest.builder()
