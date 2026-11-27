@@ -58,7 +58,7 @@ class ShipmentApiIntegrationTest {
 ,
 "carrier": {
 "carrierId":
-"300"
+"200"
 ,
 "name": "Campus Couriers"
 ,
@@ -293,7 +293,7 @@ class ShipmentApiIntegrationTest {
 ,
 "carrier": {
 "carrierId":
-"300"
+"200"
 ,
 "name": "Campus Couriers"
 ,
@@ -322,7 +322,7 @@ class ShipmentApiIntegrationTest {
 ,
 "carrier": {
 "carrierId":
-"300"
+"200"
 ,
 "name": "Campus Couriers"
 ,
@@ -348,6 +348,141 @@ class ShipmentApiIntegrationTest {
 {
 "manifestNo":
 "1"
+,
+"carrier": {
+"carrierId":
+"200"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-15"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        List<HashMap<String, String>> items = new ObjectMapper().readValue(
+                (mvc.perform(
+                                get("/carriers/" + "200" + "/shipments"))
+                        .andExpect(status().is(200)))
+                        .andReturn().getResponse().getContentAsString(),
+                new TypeReference<List<HashMap<String,String>>>() {}
+        );
+
+        assertEquals(List.of(1,2,3), items.stream()
+                .map(x -> Integer.parseInt(x.get("manifestNo")))
+                .toList());
+    }
+
+    @Test
+    void listByCarrierOnlyIncludesShipmentsByThatCarrier() throws Exception {
+
+        // We post 4 manifests, 3 of which belong to the same carrier.
+        // Listing by carrier should only return shipments 40, 20, and 30 in that order (due to date sorting).
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"20"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"30"
+,
+"carrier": {
+"carrierId":
+"300"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-12-20"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"10"
+,
+"carrier": {
+"carrierId":
+"301"
+,
+"name": "Campus Couriers"
+,
+"contactEmail":
+"ops@campus-couriers.example" },
+"dispatchDate": "2026-11-15"
+,
+"parcels": [
+{ "tariffCode": "TRF-1"
+,
+"weightKg": 2.5 },
+{ "tariffCode": "TRF-350"
+,
+"weightKg": 1.0 }
+] }'
+                                """)
+        );
+
+        mvc.perform(
+                post("/dispatch/manifests")
+                        .header("Content-Type", "application/json")
+                        .content("""
+{
+"manifestNo":
+"40"
 ,
 "carrier": {
 "carrierId":
@@ -378,7 +513,7 @@ class ShipmentApiIntegrationTest {
                 new TypeReference<List<HashMap<String,String>>>() {}
         );
 
-        assertEquals(List.of(1,2,3), items.stream()
+        assertEquals(List.of(40,20,30), items.stream()
                 .map(x -> Integer.parseInt(x.get("manifestNo")))
                 .toList());
     }
