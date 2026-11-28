@@ -55,7 +55,7 @@ public class ManifestMapper {
         if (parcel.rating() == Rating.UNRATED){
             return new ParcelCharge(
                     parcel.parcelNo(),
-                    null,
+                    parcel.tariffCode(),
                     null,
                     parcel.weightKg(),
                     null,

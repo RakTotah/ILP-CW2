@@ -109,7 +109,7 @@ public class ManifestMapperTest {
 		assertEquals(
 				new ParcelCharge(
 						rParcel.parcelNo(),
-						null,
+						rParcel.tariffCode(),
 						null,
 						rParcel.weightKg(),
 						null,
