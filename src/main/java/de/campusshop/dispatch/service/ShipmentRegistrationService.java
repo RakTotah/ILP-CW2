@@ -59,7 +59,11 @@ public class ShipmentRegistrationService {
         }
         UUID shipmentRef = UUID.randomUUID();
         String manifestKey = "manifests/" + manifest.carrier().carrierId() + "/" + shipmentRef + ".json";
-        archive.archive(manifestKey, rawManifest);
+        try {
+            archive.archive(manifestKey, rawManifest);
+        } catch (Exception e) {
+			throw new RuntimeException("s3 write failed");
+		}
 
         List<RatedParcel> parcels = new java.util.ArrayList<>();
         int i = 0;

@@ -55,7 +55,8 @@ public class ShipmentQueryService {
 
     public void delete(String shipmentRef) {
         // Check if the shipment exists
-        String key = shipments.get(shipmentRef).orElseThrow(() -> new ShipmentNotFoundException(String.format("No shipment reference number of %s exists", shipmentRef))).manifestKey();
+        String key = shipments.get(shipmentRef)
+                .orElseThrow(() -> new ShipmentNotFoundException(String.format("No shipment reference number of %s exists", shipmentRef))).manifestKey();
         // Remove shipment
         shipments.remove(shipmentRef);
         // Remove manifest
