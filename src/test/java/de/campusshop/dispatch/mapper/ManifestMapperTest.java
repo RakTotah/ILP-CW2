@@ -14,11 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -261,5 +263,34 @@ public class ManifestMapperTest {
 				),
 				mapper.toSummary(item)
 		);
+	}
+
+	@Test
+	void mapToItemCorrectlyReturnsShipmentItem(){
+		ShipmentItem goalItem = new ShipmentItem(
+				"joqijrgpoqejrgopieqjg",
+				"eoqirnghpoenhrgoiejrog",
+				"iehjrgopijewoprgijwepoijgpoweijorgew",
+				LocalDate.now(),
+				Instant.now(),
+				ShipmentState.REGISTERED,
+				123423424,
+				BigDecimal.TEN,
+				"jewr0gjewojrgopejg"
+		);
+
+		Map<String, AttributeValue> tempMap = Map.of(
+				"shipmentRef", AttributeValue.fromS(goalItem.shipmentRef()),
+				"manifestNo", AttributeValue.fromS(goalItem.manifestNo()),
+				"carrierId", AttributeValue.fromS(goalItem.carrierId()),
+				"dispatchDate", AttributeValue.fromS(goalItem.dispatchDate().toString()),
+				"registeredAt", AttributeValue.fromS(goalItem.registeredAt().toString()),
+				"state", AttributeValue.fromS(goalItem.state().toString()),
+				"parcelCount", AttributeValue.fromN(String.valueOf(goalItem.parcelCount())),
+				"totalCharge", AttributeValue.fromN(String.valueOf(goalItem.totalCharge())),
+				"manifestKey", AttributeValue.fromS(String.valueOf(goalItem.manifestKey()))
+		);
+
+		assertEquals(goalItem, mapper.mapToItem(tempMap));
 	}
 }

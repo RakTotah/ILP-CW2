@@ -23,9 +23,6 @@ import java.util.Map;
 public class ManifestMapper {
 
     public ShipmentItem mapToItem(Map<String, AttributeValue> response){
-        for (String key : response.keySet()){
-            System.out.printf("%s: %s%n", key, response.get(key).s());
-        }
         return new ShipmentItem(
                 response.get("shipmentRef").s(),
                 response.get("manifestNo").s(),
@@ -36,6 +33,20 @@ public class ManifestMapper {
         Integer.parseInt(response.get("parcelCount").n()),
         new BigDecimal(response.get("totalCharge").n()),
         response.get("manifestKey").s()
+        );
+    }
+
+    public Map<String, AttributeValue> itemToMap(ShipmentItem goalItem){
+        return Map.of(
+                "shipmentRef", AttributeValue.fromS(goalItem.shipmentRef()),
+                "manifestNo", AttributeValue.fromS(goalItem.manifestNo()),
+                "carrierId", AttributeValue.fromS(goalItem.carrierId()),
+                "dispatchDate", AttributeValue.fromS(goalItem.dispatchDate().toString()),
+                "registeredAt", AttributeValue.fromS(goalItem.registeredAt().toString()),
+                "state", AttributeValue.fromS(goalItem.state().toString()),
+                "parcelCount", AttributeValue.fromN(String.valueOf(goalItem.parcelCount())),
+                "totalCharge", AttributeValue.fromN(String.valueOf(goalItem.totalCharge())),
+                "manifestKey", AttributeValue.fromS(goalItem.manifestKey())
         );
     }
 

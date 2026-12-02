@@ -70,8 +70,7 @@ public class S3ManifestArchive implements ManifestArchive {
         try {
             s3.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(manifestKey).build());
         }
-        catch (Exception e){
-            // TODO Verify that this is the right exception
+        catch (NoSuchKeyException e){
             throw new ShipmentNotFoundException(e.getMessage());
         }
     }

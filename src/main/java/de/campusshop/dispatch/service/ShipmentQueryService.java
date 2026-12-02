@@ -50,7 +50,8 @@ public class ShipmentQueryService {
     /** The archived manifest bytes. */
     public byte[] manifest(String shipmentRef) {
         ShipmentItem tempItem = shipments.get(shipmentRef).orElseThrow(() -> new ShipmentNotFoundException(String.format("No shipment reference number of %s exists", shipmentRef)));
-        return archive.fetch(tempItem.manifestKey()).orElseThrow(() -> new RuntimeException(String.format("Manifest of key %s for the shipment reference number %s encountered an error", tempItem.manifestKey(), shipmentRef)));
+        return archive.fetch(tempItem.manifestKey())
+                .orElseThrow(() -> new RuntimeException(String.format("Manifest of key %s for the shipment reference number %s encountered an error", tempItem.manifestKey(), shipmentRef)));
     }
 
     public void delete(String shipmentRef) {
