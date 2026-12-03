@@ -1,10 +1,10 @@
 all:
+	time make allX
+
+allX:
 	./dry_run.sh
 	sleep 2
-	make build
-	make submission
-	make check_submission
-	echo "All complete!"
+	make all_no_dry_run
 
 all_no_dry_run:
 	make build

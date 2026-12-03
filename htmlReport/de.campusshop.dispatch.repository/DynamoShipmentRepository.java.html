@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DynamoShipmentRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">All tests Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.repository</a> &gt; <span class="el_source">DynamoShipmentRepository.java</span></div><h1>DynamoShipmentRepository.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.repository;
+
+import de.campusshop.dispatch.config.DispatchProperties;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
+import de.campusshop.dispatch.exception.ShipmentNotFoundException;
+import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.ShipmentItem;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.*;
+
+import java.util.*;
+
+/**
+ * DynamoDB implementation of {@link ShipmentRepository}. The table and both GSIs are pre-created by
+ * the environment; never create them here. Use {@code GetItem} and {@code Query} only — no
+ * {@code Scan}.
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;partition key {@code shipmentRef};&lt;/li&gt;
+ *   &lt;li&gt;{@code manifest-index}: partition key {@code manifestNo} (duplicate check);&lt;/li&gt;
+ *   &lt;li&gt;{@code carrier-dispatch-index}: partition key {@code carrierId}, sort key {@code dispatchDate}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;TOD(student): implement the five methods — see CW2 spec §4.2 and Appendix D.
+ */
+@Repository
+@Profile(&quot;!inmemory&quot;)
+public class DynamoShipmentRepository implements ShipmentRepository {
+
+    static final String MANIFEST_INDEX = &quot;manifest-index&quot;;
+    static final String CARRIER_DISPATCH_INDEX = &quot;carrier-dispatch-index&quot;;
+
+    private final DynamoDbClient dynamo;
+    private final ManifestMapper mapper;
+    private final String table;
+
+<span class="fc" id="L39">    public DynamoShipmentRepository(DynamoDbClient dynamo, ManifestMapper mapper, DispatchProperties properties) {</span>
+<span class="fc" id="L40">        this.dynamo = dynamo;</span>
+<span class="fc" id="L41">		this.mapper = mapper;</span>
+<span class="fc" id="L42">		this.table = properties.shipments().table();</span>
+<span class="fc" id="L43">    }</span>
+
+    @Override
+    public void put(ShipmentItem item) {
+
+<span class="fc" id="L48">        Map&lt;String, AttributeValue&gt; itemMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L49">        itemMap.put(&quot;shipmentRef&quot;, AttributeValue.fromS(item.shipmentRef()));</span>
+<span class="fc" id="L50">        itemMap.put(&quot;manifestNo&quot;, AttributeValue.builder().s(item.manifestNo()).build());</span>
+<span class="fc" id="L51">        itemMap.put(&quot;carrierId&quot;, AttributeValue.builder().s(item.carrierId()).build());</span>
+<span class="fc" id="L52">        itemMap.put(&quot;dispatchDate&quot;, AttributeValue.builder().s(item.dispatchDate().toString()).build());</span>
+<span class="fc" id="L53">        itemMap.put(&quot;registeredAt&quot;, AttributeValue.builder().s(item.registeredAt().toString()).build());</span>
+<span class="fc" id="L54">        itemMap.put(&quot;state&quot;, AttributeValue.builder().s(item.state().toString()).build());</span>
+<span class="fc" id="L55">        itemMap.put(&quot;parcelCount&quot;, AttributeValue.builder().n(String.valueOf(item.parcelCount())).build());</span>
+<span class="fc" id="L56">        itemMap.put(&quot;totalCharge&quot;, AttributeValue.builder().n(item.totalCharge().toPlainString()).build());</span>
+<span class="fc" id="L57">        itemMap.put(&quot;manifestKey&quot;, AttributeValue.builder().s(item.manifestKey()).build());</span>
+
+        try {
+<span class="pc" id="L60">            dynamo.putItem(</span>
+<span class="fc" id="L61">                    PutItemRequest.builder()</span>
+<span class="fc" id="L62">                            .tableName(table)</span>
+<span class="fc" id="L63">                            .item(itemMap)</span>
+<span class="fc" id="L64">                            .conditionExpression(&quot;attribute_not_exists(shipmentRef)&quot;)</span>
+<span class="fc" id="L65">                            .build()</span>
+            );
+<span class="fc" id="L67">        } catch (ConditionalCheckFailedException e) {</span>
+<span class="fc" id="L68">			throw new DuplicateManifestException(String.format(&quot;Manifest %s exists&quot;, item.manifestNo()));</span>
+<span class="nc" id="L69">		}</span>
+<span class="nc" id="L70">    }</span>
+
+    @Override
+    public Optional&lt;ShipmentItem&gt; get(String shipmentRef) {
+<span class="fc" id="L74">        Map&lt;String, AttributeValue&gt; searchAttribute = Map.of(</span>
+                &quot;shipmentRef&quot;,
+<span class="fc" id="L76">                AttributeValue.builder().s(shipmentRef).build()</span>
+        );
+
+<span class="fc" id="L79">        GetItemResponse item = null;</span>
+        try {
+<span class="fc" id="L81">            item = dynamo.getItem(</span>
+<span class="fc" id="L82">                    GetItemRequest.builder()</span>
+<span class="fc" id="L83">                            .tableName(table)</span>
+<span class="fc" id="L84">                            .key(searchAttribute)</span>
+<span class="fc" id="L85">                            .consistentRead(true)</span>
+<span class="fc" id="L86">                            .build()</span>
+            );
+<span class="fc" id="L88">        } catch (Exception e) {</span>
+<span class="fc" id="L89">			throw new RuntimeException(e);</span>
+<span class="fc" id="L90">		}</span>
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        return item.hasItem()?Optional.of(mapper.mapToItem(item.item())):Optional.empty();</span>
+    }
+
+    @Override
+    public boolean manifestExists(String manifestNo) {
+<span class="nc" id="L97">        return !dynamo.query(QueryRequest.builder().tableName(table)</span>
+<span class="nc" id="L98">				.keyConditionExpression(&quot;manifestNo = :manNo&quot;)</span>
+<span class="nc" id="L99">                        .indexName(MANIFEST_INDEX)</span>
+<span class="nc" id="L100">				.expressionAttributeValues(Map.of(&quot;:manNo&quot;, AttributeValue.fromS(manifestNo)))</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">				.build()).items().isEmpty();</span>
+    }
+
+    @Override
+    public List&lt;ShipmentItem&gt; listByCarrier(String carrierId) {
+<span class="fc" id="L106">        List&lt;ShipmentItem&gt; items = new ArrayList&lt;&gt;(dynamo.query(</span>
+<span class="fc" id="L107">				QueryRequest.builder()</span>
+<span class="fc" id="L108">                        .tableName(table)</span>
+<span class="fc" id="L109">						.keyConditionExpression(&quot;carrierId = :carID&quot;)</span>
+<span class="fc" id="L110">                        .expressionAttributeValues(Map.of(&quot;:carID&quot;, AttributeValue.fromS(carrierId)))</span>
+<span class="fc" id="L111">						.indexName(CARRIER_DISPATCH_INDEX)</span>
+<span class="fc" id="L112">						.build()</span>
+<span class="fc" id="L113">		).items().stream().map(mapper::mapToItem).toList());</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (items.size() &gt; 1) {</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            items.sort((o1, o2) -&gt; o1.dispatchDate().isBefore(o2.dispatchDate()) ? 1 : -1);</span>
+        }
+<span class="fc" id="L117">        return items;</span>
+    }
+
+    @Override
+    public void remove(String shipmentRef) {
+        try {
+<span class="pc" id="L123">            dynamo.deleteItem(</span>
+<span class="fc" id="L124">                    DeleteItemRequest.builder()</span>
+<span class="fc" id="L125">                            .key(Map.of(&quot;shipmentRef&quot;, AttributeValue.fromS(shipmentRef)))</span>
+<span class="fc" id="L126">                            .tableName(table)</span>
+<span class="fc" id="L127">                            .build()</span>
+            );
+<span class="fc" id="L129">        } catch (ResourceNotFoundException e) {</span>
+<span class="fc" id="L130">			throw new ShipmentNotFoundException(shipmentRef);</span>
+<span class="nc" id="L131">		}</span>
+<span class="nc" id="L132">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

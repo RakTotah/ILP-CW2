@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentQueryServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">All tests Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.service</a> &gt; <span class="el_source">ShipmentQueryServiceTest.java</span></div><h1>ShipmentQueryServiceTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.service;
+
+import de.campusshop.dispatch.client.TariffClient;
+import de.campusshop.dispatch.dto.CarrierDto;
+import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
+import de.campusshop.dispatch.dto.ShipmentRecord;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
+import de.campusshop.dispatch.exception.ShipmentNotFoundException;
+import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.Rating;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.model.ShipmentState;
+import de.campusshop.dispatch.model.Tariff;
+import de.campusshop.dispatch.repository.ManifestArchive;
+import de.campusshop.dispatch.repository.ShipmentRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for {@link ShipmentRegistrationService} with &lt;b&gt;mocked&lt;/b&gt; repository, archive and
+ * tariff client. Cover the success path, the UNRATED path, the duplicate path and the clean-up when
+ * the DynamoDB write fails. The mocks are wired for you below.
+ */
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L47">class ShipmentQueryServiceTest {</span>
+
+    @Mock
+    private ShipmentRepository shipments;
+    @Mock
+    private ManifestArchive archive;
+    @Mock
+    private TariffClient tariffClient;
+
+    private ShipmentRegistrationService service;
+    private ShipmentQueryService queryService;
+
+<span class="fc" id="L59">    private final Clock clock = Clock.fixed(Instant.parse(&quot;2026-11-20T09:15:00Z&quot;), ZoneOffset.UTC);</span>
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L63">        service = new ShipmentRegistrationService(shipments, archive, tariffClient, new ChargeCalculator(),</span>
+                new ManifestMapper(), clock);
+<span class="fc" id="L65">        queryService = new ShipmentQueryService(shipments, archive, new ManifestMapper());</span>
+<span class="fc" id="L66">    }</span>
+
+    @Test
+    void archiveFailureThrows(){
+<span class="fc" id="L70">        ShipmentItem goalItem = new ShipmentItem(</span>
+                &quot;joqijrgpoqejrgopieqjg&quot;,
+                &quot;eoqirnghpoenhrgoiejrog&quot;,
+                &quot;iehjrgopijewoprgijwepoijgpoweijorgew&quot;,
+<span class="fc" id="L74">                LocalDate.now(),</span>
+<span class="fc" id="L75">                Instant.now(),</span>
+                ShipmentState.REGISTERED,
+                123423424,
+                BigDecimal.TEN,
+                &quot;jewr0gjewojrgopejg&quot;
+        );
+
+<span class="fc" id="L82">        when(shipments.get(&quot;123&quot;)).thenReturn(Optional.of(goalItem));</span>
+        // Make manifest fetch fail
+<span class="fc" id="L84">        when(archive.fetch(goalItem.manifestKey())).thenReturn(Optional.empty());</span>
+<span class="pc" id="L85">        assertThrowsExactly(RuntimeException.class, () -&gt; queryService.manifest(&quot;123&quot;));</span>
+<span class="fc" id="L86">    }</span>
+
+    @Test
+    void deletingShipmentThatDoesntExistThrows(){
+<span class="fc" id="L90">        when(shipments.get(&quot;123&quot;)).thenReturn(Optional.empty());</span>
+<span class="pc" id="L91">        assertThrowsExactly(ShipmentNotFoundException.class, () -&gt; queryService.delete(&quot;123&quot;));</span>
+<span class="fc" id="L92">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

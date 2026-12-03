@@ -7,6 +7,7 @@ import de.campusshop.dispatch.mapper.ManifestMapper;
 import de.campusshop.dispatch.model.ShipmentItem;
 import de.campusshop.dispatch.model.ShipmentState;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -165,7 +166,7 @@ public class DynamoTests {
 				)).build());
 		assertEquals(
 				List.of(3,2,1),
-				dynamoRepo.listByCarrier("iehjrgopijewoprgijwepoijgpoweijorgew").stream().map(ShipmentItem::shipmentRef).toList()
+				dynamoRepo.listByCarrier("iehjrgopijewoprgijwepoijgpoweijorgew").stream().map(x -> Integer.parseInt(x.shipmentRef())).toList()
 		);
 	}
 

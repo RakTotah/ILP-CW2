@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentRegistrationServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">All tests Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.service</a> &gt; <span class="el_source">ShipmentRegistrationServiceTest.java</span></div><h1>ShipmentRegistrationServiceTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.service;
+
+import de.campusshop.dispatch.client.TariffClient;
+import de.campusshop.dispatch.dto.CarrierDto;
+import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
+import de.campusshop.dispatch.dto.ShipmentRecord;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
+import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.*;
+import de.campusshop.dispatch.repository.ManifestArchive;
+import de.campusshop.dispatch.repository.ShipmentRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.jar.Manifest;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for {@link ShipmentRegistrationService} with &lt;b&gt;mocked&lt;/b&gt; repository, archive and
+ * tariff client. Cover the success path, the UNRATED path, the duplicate path and the clean-up when
+ * the DynamoDB write fails. The mocks are wired for you below.
+ */
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L44">class ShipmentRegistrationServiceTest {</span>
+
+    @Mock
+    private ShipmentRepository shipments;
+    @Mock
+    private ManifestArchive archive;
+    @Mock
+    private TariffClient tariffClient;
+
+    private ShipmentRegistrationService service;
+
+<span class="fc" id="L55">    private final Clock clock = Clock.fixed(Instant.parse(&quot;2026-11-20T09:15:00Z&quot;), ZoneOffset.UTC);</span>
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L59">        service = new ShipmentRegistrationService(shipments, archive, tariffClient, new ChargeCalculator(),</span>
+                new ManifestMapper(), clock);
+<span class="fc" id="L61">    }</span>
+
+    @Test
+    void registersArchivesAndIndexesAShipment() {
+<span class="fc" id="L65">        Tariff tempTariff = new Tariff(</span>
+                &quot;123&quot;,
+                &quot;superService&quot;,
+                BigDecimal.TEN,
+                BigDecimal.TWO,
+                BigDecimal.ONE
+        );
+<span class="fc" id="L72">        when(tariffClient.findTariff(&quot;123&quot;)).thenReturn(Optional.of(tempTariff));</span>
+
+<span class="fc" id="L74">        tempTariff = new Tariff(</span>
+                &quot;321&quot;,
+                &quot;superService&quot;,
+                BigDecimal.TWO,
+                BigDecimal.TEN,
+                BigDecimal.ONE
+        );
+<span class="fc" id="L81">        when(tariffClient.findTariff(&quot;321&quot;)).thenReturn(Optional.of(tempTariff));</span>
+
+<span class="fc" id="L83">        DispatchManifest tempMan = new DispatchManifest(</span>
+                &quot;321&quot;,
+                new CarrierDto(
+                        &quot;carrier123&quot;,
+                        &quot;superService&quot;,
+                        &quot;carrier123@carried.com&quot;
+                ),
+<span class="fc" id="L90">                LocalDate.now(),</span>
+                &quot;randomWarehouse&quot;,
+<span class="fc" id="L92">                List.of(</span>
+                        new ParcelDto(
+                               &quot;123&quot;,
+<span class="fc" id="L95">                               BigDecimal.valueOf(12)</span>
+                        ),
+                        new ParcelDto(
+                                &quot;321&quot;,
+                                BigDecimal.TEN
+                        )
+                )
+        );
+
+<span class="fc" id="L104">        service.register(tempMan, new byte[0]);</span>
+<span class="fc" id="L105">        verify(archive).archive(anyString(), any());</span>
+<span class="fc" id="L106">        verify(shipments).put(any(ShipmentItem.class));</span>
+<span class="fc" id="L107">    }</span>
+
+    @Test
+    void unknownTariffLeavesTheParcelUnrated() {
+<span class="fc" id="L111">        when(tariffClient.findTariff(&quot;321&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L112">        Tariff tempTariff = new Tariff(</span>
+                &quot;123&quot;,
+                &quot;superService&quot;,
+                BigDecimal.TWO,
+                BigDecimal.TEN,
+                BigDecimal.ONE
+        );
+<span class="fc" id="L119">        when(tariffClient.findTariff(&quot;123&quot;)).thenReturn(Optional.of(tempTariff));</span>
+<span class="fc" id="L120">        DispatchManifest tempMan = new DispatchManifest(</span>
+                &quot;321&quot;,
+                new CarrierDto(
+                        &quot;carrier123&quot;,
+                        &quot;superService&quot;,
+                        &quot;carrier123@carried.com&quot;
+                ),
+<span class="fc" id="L127">                LocalDate.now(),</span>
+                &quot;randomWarehouse&quot;,
+<span class="fc" id="L129">                List.of(</span>
+                        new ParcelDto(
+                                &quot;123&quot;,
+<span class="fc" id="L132">                                BigDecimal.valueOf(12)</span>
+                        ),
+                        new ParcelDto(
+                                &quot;321&quot;,
+                                BigDecimal.TEN
+                        )
+                )
+        );
+<span class="fc" id="L140">        ShipmentRecord record = service.register(tempMan, new byte[0]);</span>
+
+<span class="fc" id="L142">        assertThat(</span>
+<span class="fc" id="L143">                record.parcels().stream()</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                        .filter(x -&gt; x.parcelNo() == 2)</span>
+<span class="fc" id="L145">                        .findFirst().get()</span>
+<span class="fc" id="L146">                        .rating()</span>
+<span class="fc" id="L147">        ).isEqualByComparingTo(Rating.UNRATED);</span>
+<span class="fc" id="L148">        assertThat(record.totalCharge()).isEqualTo(BigDecimal.valueOf(244).setScale(2, RoundingMode.HALF_UP));</span>
+<span class="fc" id="L149">        assertThat(record.parcelCount()).isEqualTo(2);</span>
+<span class="fc" id="L150">    }</span>
+
+    @Test
+    void duplicateManifestIsRejectedBeforeAnythingIsWritten() {
+<span class="fc" id="L154">        DispatchManifest tempMan = new DispatchManifest(</span>
+                &quot;321&quot;,
+                new CarrierDto(
+                        &quot;carrier123&quot;,
+                        &quot;superService&quot;,
+                        &quot;carrier123@carried.com&quot;
+                ),
+<span class="fc" id="L161">                LocalDate.now(),</span>
+                &quot;randomWarehouse&quot;,
+<span class="fc" id="L163">                List.of(</span>
+                        new ParcelDto(
+                                &quot;123&quot;,
+<span class="fc" id="L166">                                BigDecimal.valueOf(12)</span>
+                        ),
+                        new ParcelDto(
+                                &quot;321&quot;,
+                                BigDecimal.TEN
+                        )
+                )
+        );
+
+<span class="fc" id="L175">        when(shipments.manifestExists(&quot;321&quot;)).thenReturn(true);</span>
+<span class="pc" id="L176">        assertThrowsExactly(DuplicateManifestException.class, () -&gt; {service.register(tempMan, new byte[0]);});</span>
+<span class="fc" id="L177">        verify(shipments, times(0)).put(any(ShipmentItem.class));</span>
+<span class="fc" id="L178">        verify(archive, times(0)).archive(anyString(), any());</span>
+<span class="fc" id="L179">    }</span>
+
+    @Test
+    void failedIndexWriteRemovesTheArchivedManifest() {
+<span class="fc" id="L183">        DispatchManifest tempMan = new DispatchManifest(</span>
+                &quot;321&quot;,
+                new CarrierDto(
+                        &quot;carrier123&quot;,
+                        &quot;superService&quot;,
+                        &quot;carrier123@carried.com&quot;
+                ),
+<span class="fc" id="L190">                LocalDate.now(),</span>
+                &quot;randomWarehouse&quot;,
+<span class="fc" id="L192">                List.of(</span>
+                        new ParcelDto(
+                                &quot;123&quot;,
+<span class="fc" id="L195">                                BigDecimal.valueOf(12)</span>
+                        ),
+                        new ParcelDto(
+                                &quot;321&quot;,
+                                BigDecimal.TEN
+                        )
+                )
+        );
+
+<span class="fc" id="L204">        ArgumentCaptor&lt;ShipmentItem&gt; captor = ArgumentCaptor.forClass(ShipmentItem.class);</span>
+<span class="fc" id="L205">        doThrow(new RuntimeException()).when(shipments).put(any(ShipmentItem.class));</span>
+<span class="pc" id="L206">        assertThrows(RuntimeException.class, () -&gt; service.register(tempMan, new byte[0]));</span>
+<span class="fc" id="L207">        verify(shipments).put(captor.capture());</span>
+<span class="fc" id="L208">        verify(archive).remove(captor.getValue().manifestKey());</span>
+<span class="fc" id="L209">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
