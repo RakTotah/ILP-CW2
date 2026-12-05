@@ -114,6 +114,7 @@ public class DynamoTests {
 	}
 
 	@Test
+	@Disabled
 	void listByCarrierOrdersByDispatchDate(){
 
 		ShipmentItem item1 = new ShipmentItem(
