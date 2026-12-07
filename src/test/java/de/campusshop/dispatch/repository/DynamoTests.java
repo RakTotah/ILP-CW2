@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static de.campusshop.dispatch.repository.DynamoShipmentRepository.CARRIER_DISPATCH_INDEX;
+import static de.campusshop.dispatch.repository.DynamoShipmentRepository.MANIFEST_INDEX;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.Mockito.*;
@@ -111,6 +112,70 @@ public class DynamoTests {
 		)).thenThrow(RuntimeException.class);
 
 		assertThrowsExactly(RuntimeException.class, () -> dynamoRepo.get("1q24234"));
+	}
+
+	@Test
+	void queryThatFindsItemReturnsThatItExists(){
+		ShipmentItem item1 = new ShipmentItem(
+				"1",
+				"123",
+				"iehjrgopijewoprgijwepoijgpoweijorgew",
+				LocalDate.parse("2026-10-11"),
+				Instant.now(),
+				ShipmentState.REGISTERED,
+				123423424,
+				BigDecimal.TEN,
+				"jewr0gjewojrgopejg"
+		);
+
+		when(dynamo.query(QueryRequest.builder().tableName("hello")
+				.keyConditionExpression("manifestNo = :manNo")
+				.indexName(MANIFEST_INDEX)
+				.expressionAttributeValues(Map.of(":manNo", AttributeValue.fromS("123")))
+				.build())).thenReturn(QueryResponse.builder().items(List.of(mapper.itemToMap(item1))).build());
+		assertEquals(true, dynamoRepo.manifestExists("123"));
+	}
+
+	@Test
+	void queryThatDoesNotFindItemReturnsThatItDoesNotExist(){
+
+		when(dynamo.query(QueryRequest.builder().tableName("hello")
+				.keyConditionExpression("manifestNo = :manNo")
+				.indexName(MANIFEST_INDEX)
+				.expressionAttributeValues(Map.of(":manNo", AttributeValue.fromS("123")))
+				.build())).thenReturn(QueryResponse.builder().items(List.of()).build());
+		assertEquals(false, dynamoRepo.manifestExists("123"));
+	}
+
+	@Test
+	void listByCarrierReturnsListOfOneItem(){
+		ShipmentItem item1 = new ShipmentItem(
+				"1",
+				"1m",
+				"iehjrgopijewoprgijwepoijgpoweijorgew",
+				LocalDate.parse("2026-10-11"),
+				Instant.now(),
+				ShipmentState.REGISTERED,
+				123423424,
+				BigDecimal.TEN,
+				"jewr0gjewojrgopejg"
+		);
+
+		when(dynamo.query(
+				QueryRequest.builder()
+						.tableName("hello")
+						.keyConditionExpression("carrierId = :carID")
+						.expressionAttributeValues(Map.of(":carID", AttributeValue.fromS("iehjrgopijewoprgijwepoijgpoweijorgew")))
+						.indexName(CARRIER_DISPATCH_INDEX)
+						.build()))
+				.thenReturn(QueryResponse.builder().items(List.of(
+						mapper.itemToMap(item1)
+				)).build());
+
+		assertEquals(
+				List.of(1),
+				dynamoRepo.listByCarrier("iehjrgopijewoprgijwepoijgpoweijorgew").stream().map(x -> Integer.parseInt(x.shipmentRef())).toList()
+		);
 	}
 
 	@Test
