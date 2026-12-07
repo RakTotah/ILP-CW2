@@ -1,0 +1,356 @@
+time make allX
+./dry_run.sh
+
+[1/9] ./mvnw clean package && docker build
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< de.campusshop:dispatch-manifest-hub >-----------------
+[INFO] Building dispatch-manifest-hub cw2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.0:clean (default-clean) @ dispatch-manifest-hub ---
+[INFO] Deleting /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ dispatch-manifest-hub ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 40 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ dispatch-manifest-hub ---
+[INFO] skip non existing resourceDirectory /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java uses unchecked or unsafe operations.
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ dispatch-manifest-hub ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.dispatch.repository.DynamoTests
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.583 s -- in de.campusshop.dispatch.repository.DynamoTests
+[INFO] Running de.campusshop.dispatch.repository.S3Tests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in de.campusshop.dispatch.repository.S3Tests
+[INFO] Running de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Running de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+21:19:45.515 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [de.campusshop.dispatch.controller.ShipmentApiIntegrationTest]: ShipmentApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:19:45.563 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration de.campusshop.dispatch.DispatchApplication for test class de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-06T21:19:45.700Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Starting ShipmentApiIntegrationTest using Java 25.0.4.1 with PID 3252 (started by rakantotah in /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template)
+2026-12-06T21:19:45.701Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : The following 1 profile is active: "inmemory"
+2026-12-06T21:19:46.249Z  INFO 3252 --- [dispatch-manifest-hub] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T21:19:46.250Z  INFO 3252 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T21:19:46.253Z  INFO 3252 --- [dispatch-manifest-hub] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-06T21:19:46.257Z  INFO 3252 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 7 ms
+2026-12-06T21:19:46.291Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Started ShipmentApiIntegrationTest in 0.69 seconds (process running for 1.788)
+2026-12-06T21:19:46.433Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/66a4bcdb-72ef-4004-8787-c823d3246e1a.json
+2026-12-06T21:19:46.451Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.service.ShipmentQueryService       : Deleted the shipment 66a4bcdb-72ef-4004-8787-c823d3246e1a and the manifest manifests/200/66a4bcdb-72ef-4004-8787-c823d3246e1a.json associated with it
+2026-12-06T21:19:46.455Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a and was given the key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/1ccc986b-4b51-4f0e-b5dd-f2ce419035c0.json
+2026-12-06T21:19:46.456Z ERROR 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a, but it already exists
+2026-12-06T21:19:46.462Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 2 and was given the key manifests/200/d2e87d2a-02ff-40c8-a4b5-57e20c437471.json
+2026-12-06T21:19:46.463Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 3 and was given the key manifests/200/b3edc607-c7ad-4179-bf50-cfd411b45ff5.json
+2026-12-06T21:19:46.464Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/346f46c6-b698-437a-ad49-5fca83e37edd.json
+2026-12-06T21:19:46.477Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 20 and was given the key manifests/300/8675e670-3adc-41fd-be13-1385749f842c.json
+2026-12-06T21:19:46.479Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 30 and was given the key manifests/300/162292bb-9803-47f5-a2f5-8731a4afb7aa.json
+2026-12-06T21:19:46.480Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 10 and was given the key manifests/301/7d31a41f-4ec4-4f4f-9c77-ce8977f2aaeb.json
+2026-12-06T21:19:46.481Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 40 and was given the key manifests/300/a50d330a-48f0-4c62-966e-91656c6732f9.json
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.007 s -- in de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+[INFO] Running de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+2026-12-06T21:19:46.518Z ERROR 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 321, but it already exists
+2026-12-06T21:19:46.520Z ERROR 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Managed to archive manifest 321, but the database write failed. Removing archive
+2026-12-06T21:19:46.521Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/7f8e2dc4-f1b1-4e0a-9d01-4a3d84c216b0.json
+2026-12-06T21:19:46.541Z  INFO 3252 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/1ea0ac01-122b-476f-8995-34a95146a8ae.json
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+[INFO] Running de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 37, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ dispatch-manifest-hub ---
+[INFO] Building jar: /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar
+[INFO] 
+[INFO] --- spring-boot:3.4.1:repackage (repackage) @ dispatch-manifest-hub ---
+[INFO] Replacing main artifact /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.923 s
+[INFO] Finished at: 2026-12-06T21:19:46Z
+[INFO] ------------------------------------------------------------------------
+  OK    image ilp:cw2 built
+
+[2/9] docker save (the tar that goes into your submission zip)
+  OK    ilp_submission_image.tar written (167M)
+
+[3/9] docker rmi + docker load (the marker only ever sees the tar)
+  OK    image restored from the tar alone
+
+[4/9] docker compose up localstack + aws-init + tariff-service (marking mode)
+  OK    LocalStack up, bucket + table created, tariff service running
+
+[5/9] docker run on the Compose network (marker-style env vars)
+  OK    container ilp-marker-test running, service under test: http://localhost:55001
+
+[6/9] waiting for GET /actuator/health = UP (timeout 90s)
+  OK    service is UP
+
+[7/9] POST /dispatch/manifests (marked request P3)
+  OK    P3: 201 — response matches the spec sample
+
+[8/9] GET /carriers/{carrierId}/shipments (the shipment is indexed, P7)
+  OK    P7: 200 — response matches the spec sample
+
+[9/9] teardown
+
+  OK    container and environment removed (the marker discards them too)
+RESULT: PASSED — ilp_submission_image.tar reproduces the marker's run end to end; finish with the checklist in Appendix H.
+sleep 2
+make all_no_dry_run
+make build
+./mvnw clean package
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< de.campusshop:dispatch-manifest-hub >-----------------
+[INFO] Building dispatch-manifest-hub cw2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.0:clean (default-clean) @ dispatch-manifest-hub ---
+[INFO] Deleting /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ dispatch-manifest-hub ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 40 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ dispatch-manifest-hub ---
+[INFO] skip non existing resourceDirectory /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java uses unchecked or unsafe operations.
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ dispatch-manifest-hub ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.dispatch.repository.DynamoTests
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.557 s -- in de.campusshop.dispatch.repository.DynamoTests
+[INFO] Running de.campusshop.dispatch.repository.S3Tests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.143 s -- in de.campusshop.dispatch.repository.S3Tests
+[INFO] Running de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Running de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+21:20:14.190 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [de.campusshop.dispatch.controller.ShipmentApiIntegrationTest]: ShipmentApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:20:14.239 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration de.campusshop.dispatch.DispatchApplication for test class de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-06T21:20:14.373Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Starting ShipmentApiIntegrationTest using Java 25.0.4.1 with PID 3522 (started by rakantotah in /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template)
+2026-12-06T21:20:14.373Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : The following 1 profile is active: "inmemory"
+2026-12-06T21:20:14.917Z  INFO 3522 --- [dispatch-manifest-hub] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T21:20:14.917Z  INFO 3522 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T21:20:14.921Z  INFO 3522 --- [dispatch-manifest-hub] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-06T21:20:14.925Z  INFO 3522 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 8 ms
+2026-12-06T21:20:14.962Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Started ShipmentApiIntegrationTest in 0.687 seconds (process running for 1.758)
+2026-12-06T21:20:15.102Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/7c53460c-c8c4-4111-884a-b94cd04a3922.json
+2026-12-06T21:20:15.120Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.service.ShipmentQueryService       : Deleted the shipment 7c53460c-c8c4-4111-884a-b94cd04a3922 and the manifest manifests/200/7c53460c-c8c4-4111-884a-b94cd04a3922.json associated with it
+2026-12-06T21:20:15.124Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a and was given the key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/c8c0e8f9-505f-48fc-95b2-1fe4152c9985.json
+2026-12-06T21:20:15.125Z ERROR 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a, but it already exists
+2026-12-06T21:20:15.131Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 2 and was given the key manifests/200/35618654-dea2-4428-99b0-19b5f5b507ed.json
+2026-12-06T21:20:15.132Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 3 and was given the key manifests/200/fcf79a4d-7313-4b94-aa22-2d72f6d0c6f9.json
+2026-12-06T21:20:15.133Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/c918dc91-884e-4a96-b415-4aaaa7ba591a.json
+2026-12-06T21:20:15.144Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 20 and was given the key manifests/300/aa485c4d-8e69-4851-bc59-67cbbd6fc1b3.json
+2026-12-06T21:20:15.145Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 30 and was given the key manifests/300/4d620a94-871f-48ea-865a-84af6d223ed8.json
+2026-12-06T21:20:15.146Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 10 and was given the key manifests/301/6e6f06eb-3004-4003-a568-b3797ffd40a9.json
+2026-12-06T21:20:15.147Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 40 and was given the key manifests/300/de489c13-3fe8-4a19-a3d7-31494d6fe727.json
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.997 s -- in de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+[INFO] Running de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+2026-12-06T21:20:15.186Z ERROR 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 321, but it already exists
+2026-12-06T21:20:15.188Z ERROR 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Managed to archive manifest 321, but the database write failed. Removing archive
+2026-12-06T21:20:15.189Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/bc72c822-f043-417c-bac7-9e11338bbc56.json
+2026-12-06T21:20:15.209Z  INFO 3522 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/ab6af35a-0b6c-4a9a-8415-35d396eff250.json
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+[INFO] Running de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 37, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ dispatch-manifest-hub ---
+[INFO] Building jar: /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar
+[INFO] 
+[INFO] --- spring-boot:3.4.1:repackage (repackage) @ dispatch-manifest-hub ---
+[INFO] Replacing main artifact /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/dispatch-manifest-hub-cw2.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.840 s
+[INFO] Finished at: 2026-12-06T21:20:15Z
+[INFO] ------------------------------------------------------------------------
+docker build -t ilp:cw2 .
+make submission
+make init_files
+Submission zip exists -> Removing
+Submission directory exists -> Removing
+Submission image exists -> Removing
+mkdir rakantotah-assignment2
+mkdir rakantotah-assignment2/source
+docker save ilp:cw2 -o ./rakantotah-assignment2/ilp_submission_image.tar
+cp -r ./src ./rakantotah-assignment2/source
+cp ./Dockerfile ./pom.xml ./docker-compose.yml ./rakantotah-assignment2/source
+zip -r ./rakantotah-assignment2.zip ./rakantotah-assignment2
+  adding: rakantotah-assignment2/ (stored 0%)
+  adding: rakantotah-assignment2/ilp_submission_image.tar (deflated 2%)
+  adding: rakantotah-assignment2/source/ (stored 0%)
+  adding: rakantotah-assignment2/source/Dockerfile (deflated 48%)
+  adding: rakantotah-assignment2/source/pom.xml (deflated 75%)
+  adding: rakantotah-assignment2/source/docker-compose.yml (deflated 59%)
+  adding: rakantotah-assignment2/source/src/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/.DS_Store (deflated 95%)
+  adding: rakantotah-assignment2/source/src/test/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/repository/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/repository/S3Tests.java (deflated 69%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/repository/DynamoTests.java (deflated 80%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/mapper/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/mapper/ManifestMapperTest.java (deflated 80%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/controller/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/controller/ShipmentApiIntegrationTest.java (deflated 84%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/service/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/service/ChargeCalculatorTest.java (deflated 71%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/service/ShipmentQueryServiceTest.java (deflated 68%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/service/ShipmentRegistrationServiceTest.java (deflated 80%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/client/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/test/java/de/campusshop/dispatch/client/SimulationTariffClientTest.java (deflated 64%)
+  adding: rakantotah-assignment2/source/src/main/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/.DS_Store (deflated 95%)
+  adding: rakantotah-assignment2/source/src/main/resources/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/resources/application.yml (deflated 43%)
+  adding: rakantotah-assignment2/source/src/main/java/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/CarrierDto.java (deflated 41%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ShipmentSummary.java (deflated 51%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ParcelDto.java (deflated 46%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/DispatchManifest.java (deflated 51%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/TariffResponse.java (deflated 44%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ShipmentRecord.java (deflated 51%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ParcelCharge.java (deflated 50%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/dto/ProblemReport.java (deflated 40%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/DynamoShipmentRepository.java (deflated 71%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/InMemoryShipmentRepository.java (deflated 61%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/ManifestKeys.java (deflated 39%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/S3ManifestArchive.java (deflated 66%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/InMemoryManifestArchive.java (deflated 55%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/ShipmentRepository.java (deflated 52%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/repository/ManifestArchive.java (deflated 44%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/DispatchApplication.java (deflated 49%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/ClockConfig.java (deflated 41%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/TariffServiceProperties.java (deflated 41%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/DispatchProperties.java (deflated 49%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/TariffClientConfig.java (deflated 60%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/config/AwsClientsConfig.java (deflated 66%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/mapper/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/mapper/ManifestMapper.java (deflated 75%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/controller/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/controller/ManifestController.java (deflated 62%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/controller/ProblemReportAdvice.java (deflated 72%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/controller/ShipmentController.java (deflated 66%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/ShipmentState.java (deflated 11%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/ShipmentItem.java (deflated 48%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/Rating.java (deflated 32%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/Tariff.java (deflated 39%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/model/RatedParcel.java (deflated 51%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/service/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java (deflated 44%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/service/ShipmentQueryService.java (deflated 67%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/service/ManifestReader.java (deflated 61%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java (deflated 67%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/exception/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/exception/DuplicateManifestException.java (deflated 38%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/exception/ShipmentNotFoundException.java (deflated 38%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/exception/ManifestValidationException.java (deflated 47%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/client/ (stored 0%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/client/SimulationTariffClient.java (deflated 57%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/client/TariffClient.java (deflated 41%)
+  adding: rakantotah-assignment2/source/src/main/java/de/campusshop/dispatch/client/RestTariffClient.java (deflated 59%)
+make check_submission
+./check_submission.sh ./rakantotah-assignment2/ilp_submission_image.tar
+
+[1/5] submission file
+  OK    file name 'ilp_submission_image.tar' matches what the marker expects
+  OK    size: 178M
+
+[2/5] docker load (the marker loads your tar into a clean daemon)
+        Loaded image: ilp:cw2
+  OK    loaded exactly one image: ilp:cw2
+
+[3/5] exposed port 8080/tcp
+  OK    image exposes 8080/tcp
+
+[4/5] starting the container (published to a dynamic host port, like the marker)
+  OK    container running, port 8080 published on localhost:55001
+
+[5/5] waiting for GET /actuator/health (timeout 60s)
+  OK    service is healthy: 200 {"status":"UP"}
+
+RESULT: PASSED — the tar loads, runs and answers health exactly as the marker expects.
+echo "All complete!"
+All complete!
+        42.67 real        33.45 user         3.53 sys

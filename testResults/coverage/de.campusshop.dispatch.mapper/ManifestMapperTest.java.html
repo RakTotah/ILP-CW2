@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManifestMapperTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">All tests Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.mapper</a> &gt; <span class="el_source">ManifestMapperTest.java</span></div><h1>ManifestMapperTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.mapper;
+
+import de.campusshop.dispatch.client.TariffClient;
+import de.campusshop.dispatch.dto.ParcelCharge;
+import de.campusshop.dispatch.dto.ShipmentRecord;
+import de.campusshop.dispatch.dto.ShipmentSummary;
+import de.campusshop.dispatch.dto.TariffResponse;
+import de.campusshop.dispatch.model.RatedParcel;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.model.ShipmentState;
+import de.campusshop.dispatch.model.Tariff;
+import de.campusshop.dispatch.service.ChargeCalculator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L30">public class ManifestMapperTest {</span>
+
+	@Mock
+	private TariffClient tariffClient;
+
+<span class="fc" id="L35">	private final ChargeCalculator calculator = new ChargeCalculator();</span>
+<span class="fc" id="L36">	private final ManifestMapper mapper = new ManifestMapper();</span>
+
+	@Test
+	void toTariffCorrectlyMapsResponse(){
+<span class="fc" id="L40">		TariffResponse response = new TariffResponse(</span>
+				&quot;123&quot;,
+				&quot;superService&quot;,
+				BigDecimal.TEN,
+				BigDecimal.TWO,
+				BigDecimal.ONE,
+				12
+		);
+
+<span class="fc" id="L49">		assertEquals(</span>
+				new Tariff(
+<span class="fc" id="L51">					response.tariffCode(),</span>
+<span class="fc" id="L52">						response.serviceName(),</span>
+<span class="fc" id="L53">						response.baseFee(),</span>
+<span class="fc" id="L54">						response.pricePerKg(),</span>
+<span class="fc" id="L55">						response.fuelSurchargeRate()</span>
+		    	),
+<span class="fc" id="L57">				mapper.toTariff(response)</span>
+		);
+<span class="fc" id="L59">	}</span>
+
+	@Test
+	void toParcelChargeCorrectlyMapsRatedParcel(){
+<span class="fc" id="L63">		when(tariffClient.findTariff(&quot;123t&quot;)).thenReturn(</span>
+<span class="fc" id="L64">				Optional.of(</span>
+						new Tariff(
+								&quot;123&quot;,
+								&quot;superService&quot;,
+								BigDecimal.TEN,
+								BigDecimal.TWO,
+								BigDecimal.ONE
+						)
+				)
+		);
+
+<span class="fc" id="L75">		RatedParcel rParcel = new RatedParcel(</span>
+				1,
+				&quot;123t&quot;,
+				BigDecimal.TWO,
+<span class="fc" id="L79">				tariffClient.findTariff(&quot;123t&quot;).get(),</span>
+<span class="fc" id="L80">				calculator.charge(tariffClient.findTariff(&quot;123t&quot;).get(), BigDecimal.TWO)</span>
+		);
+
+<span class="fc" id="L83">		assertEquals(</span>
+				new ParcelCharge(
+<span class="fc" id="L85">						rParcel.parcelNo(),</span>
+<span class="fc" id="L86">						rParcel.tariffCode(),</span>
+<span class="fc" id="L87">						rParcel.tariff().serviceName(),</span>
+<span class="fc" id="L88">						rParcel.weightKg(),</span>
+<span class="fc" id="L89">						rParcel.tariff().baseFee(),</span>
+<span class="fc" id="L90">						rParcel.tariff().pricePerKg(),</span>
+<span class="fc" id="L91">						rParcel.tariff().fuelSurchargeRate(),</span>
+<span class="fc" id="L92">						rParcel.charge(),</span>
+<span class="fc" id="L93">						rParcel.rating()</span>
+				),
+<span class="fc" id="L95">				mapper.toParcelCharge(rParcel)</span>
+		);
+<span class="fc" id="L97">	}</span>
+
+	@Test
+	void toParcelChargeCorrectlyMapsUnratedParcel() {
+<span class="fc" id="L101">		when(tariffClient.findTariff(&quot;123t&quot;)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L103">		RatedParcel rParcel = new RatedParcel(</span>
+				1,
+				&quot;123t&quot;,
+				BigDecimal.TWO,
+<span class="fc" id="L107">				tariffClient.findTariff(&quot;123t&quot;).orElse(null),</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">				tariffClient.findTariff(&quot;123t&quot;).isPresent() ? calculator.charge(tariffClient.findTariff(&quot;123t&quot;).get(), BigDecimal.TWO) : null</span>
+		);
+
+<span class="fc" id="L111">		assertEquals(</span>
+				new ParcelCharge(
+<span class="fc" id="L113">						rParcel.parcelNo(),</span>
+<span class="fc" id="L114">						rParcel.tariffCode(),</span>
+						null,
+<span class="fc" id="L116">						rParcel.weightKg(),</span>
+						null,
+						null,
+						null,
+						null,
+<span class="fc" id="L121">						rParcel.rating()</span>
+				),
+<span class="fc" id="L123">				mapper.toParcelCharge(rParcel)</span>
+		);
+<span class="fc" id="L125">	}</span>
+
+	@Test
+	void toRecordCorrectlyMapsShipmentItemAndParcels() {
+<span class="fc" id="L129">		RatedParcel p1 = new RatedParcel(</span>
+				1,
+				&quot;123&quot;,
+				BigDecimal.ONE,
+				new Tariff(
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				),
+<span class="fc" id="L140">				calculator.charge(new Tariff(</span>
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				), BigDecimal.ONE)
+		);
+
+<span class="fc" id="L149">		RatedParcel p2 = new RatedParcel(</span>
+				2,
+				&quot;123&quot;,
+				BigDecimal.TWO,
+				new Tariff(
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				),
+<span class="fc" id="L160">				calculator.charge(new Tariff(</span>
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				), BigDecimal.TWO)
+		);
+
+<span class="fc" id="L169">		ShipmentItem item = new ShipmentItem(</span>
+				&quot;1234&quot;,
+				&quot;12345&quot;,
+				&quot;1234534&quot;,
+<span class="fc" id="L173">				LocalDate.now(),</span>
+<span class="fc" id="L174">				Instant.now(),</span>
+				ShipmentState.REGISTERED,
+				2,
+<span class="fc" id="L177">				p1.charge().add(p2.charge()),</span>
+				&quot;19358219385&quot;
+		);
+
+<span class="fc" id="L181">		assertEquals(</span>
+				new ShipmentRecord(
+						&quot;1234&quot;,
+						&quot;12345&quot;,
+						&quot;1234534&quot;,
+<span class="fc" id="L186">						item.dispatchDate(),</span>
+<span class="fc" id="L187">						item.registeredAt(),</span>
+						ShipmentState.REGISTERED,
+						2,
+<span class="fc" id="L190">						item.totalCharge(),</span>
+						&quot;19358219385&quot;,
+<span class="fc" id="L192">						List.of(mapper.toParcelCharge(p1), mapper.toParcelCharge(p2))</span>
+				),
+<span class="fc" id="L194">				mapper.toRecord(item, List.of(p1, p2)</span>
+		));
+<span class="fc" id="L196">	}</span>
+
+	@Test
+	void toSummaryCorrectlyMapsShipmentItem(){
+<span class="fc" id="L200">		RatedParcel p1 = new RatedParcel(</span>
+				1,
+				&quot;123&quot;,
+				BigDecimal.ONE,
+				new Tariff(
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				),
+<span class="fc" id="L211">				calculator.charge(new Tariff(</span>
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				), BigDecimal.ONE)
+		);
+
+<span class="fc" id="L220">		RatedParcel p2 = new RatedParcel(</span>
+				2,
+				&quot;123&quot;,
+				BigDecimal.TWO,
+				new Tariff(
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				),
+<span class="fc" id="L231">				calculator.charge(new Tariff(</span>
+						&quot;123&quot;,
+						&quot;superService&quot;,
+						BigDecimal.TEN,
+						BigDecimal.TWO,
+						BigDecimal.ONE
+				), BigDecimal.TWO)
+		);
+
+<span class="fc" id="L240">		ShipmentItem item = new ShipmentItem(</span>
+				&quot;1234&quot;,
+				&quot;12345&quot;,
+				&quot;1234534&quot;,
+<span class="fc" id="L244">				LocalDate.now(),</span>
+<span class="fc" id="L245">				Instant.now(),</span>
+				ShipmentState.REGISTERED,
+				2,
+<span class="fc" id="L248">				p1.charge().add(p2.charge()),</span>
+				&quot;19358219385&quot;
+		);
+
+<span class="fc" id="L252">		assertEquals(</span>
+				new ShipmentSummary(
+						&quot;1234&quot;,
+						&quot;12345&quot;,
+						&quot;1234534&quot;,
+<span class="fc" id="L257">						item.dispatchDate(),</span>
+<span class="fc" id="L258">						item.registeredAt(),</span>
+						ShipmentState.REGISTERED,
+						2,
+<span class="fc" id="L261">						item.totalCharge(),</span>
+						&quot;19358219385&quot;
+				),
+<span class="fc" id="L264">				mapper.toSummary(item)</span>
+		);
+<span class="fc" id="L266">	}</span>
+
+	@Test
+	void mapToItemCorrectlyReturnsShipmentItem(){
+<span class="fc" id="L270">		ShipmentItem goalItem = new ShipmentItem(</span>
+				&quot;joqijrgpoqejrgopieqjg&quot;,
+				&quot;eoqirnghpoenhrgoiejrog&quot;,
+				&quot;iehjrgopijewoprgijwepoijgpoweijorgew&quot;,
+<span class="fc" id="L274">				LocalDate.now(),</span>
+<span class="fc" id="L275">				Instant.now(),</span>
+				ShipmentState.REGISTERED,
+				123423424,
+				BigDecimal.TEN,
+				&quot;jewr0gjewojrgopejg&quot;
+		);
+
+<span class="fc" id="L282">		Map&lt;String, AttributeValue&gt; tempMap = Map.of(</span>
+<span class="fc" id="L283">				&quot;shipmentRef&quot;, AttributeValue.fromS(goalItem.shipmentRef()),</span>
+<span class="fc" id="L284">				&quot;manifestNo&quot;, AttributeValue.fromS(goalItem.manifestNo()),</span>
+<span class="fc" id="L285">				&quot;carrierId&quot;, AttributeValue.fromS(goalItem.carrierId()),</span>
+<span class="fc" id="L286">				&quot;dispatchDate&quot;, AttributeValue.fromS(goalItem.dispatchDate().toString()),</span>
+<span class="fc" id="L287">				&quot;registeredAt&quot;, AttributeValue.fromS(goalItem.registeredAt().toString()),</span>
+<span class="fc" id="L288">				&quot;state&quot;, AttributeValue.fromS(goalItem.state().toString()),</span>
+<span class="fc" id="L289">				&quot;parcelCount&quot;, AttributeValue.fromN(String.valueOf(goalItem.parcelCount())),</span>
+<span class="fc" id="L290">				&quot;totalCharge&quot;, AttributeValue.fromN(String.valueOf(goalItem.totalCharge())),</span>
+<span class="fc" id="L291">				&quot;manifestKey&quot;, AttributeValue.fromS(String.valueOf(goalItem.manifestKey()))</span>
+		);
+
+<span class="fc" id="L294">		assertEquals(goalItem, mapper.mapToItem(tempMap));</span>
+<span class="fc" id="L295">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

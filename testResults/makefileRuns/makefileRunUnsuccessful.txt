@@ -1,0 +1,126 @@
+time make allX
+./dry_run.sh
+
+[1/9] ./mvnw clean package && docker build
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< de.campusshop:dispatch-manifest-hub >-----------------
+[INFO] Building dispatch-manifest-hub cw2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.0:clean (default-clean) @ dispatch-manifest-hub ---
+[INFO] Deleting /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ dispatch-manifest-hub ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 40 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ dispatch-manifest-hub ---
+[INFO] skip non existing resourceDirectory /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java uses unchecked or unsafe operations.
+[INFO] /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/src/test/java/de/campusshop/dispatch/repository/S3Tests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ dispatch-manifest-hub ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.dispatch.repository.DynamoTests
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.562 s <<< FAILURE! -- in de.campusshop.dispatch.repository.DynamoTests
+[ERROR] de.campusshop.dispatch.repository.DynamoTests.listByCarrierOrdersByDispatchDate -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[3, 2, 1]> but was: <[1, 2, 3]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at de.campusshop.dispatch.repository.DynamoTests.listByCarrierOrdersByDispatchDate(DynamoTests.java:232)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[INFO] Running de.campusshop.dispatch.repository.S3Tests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in de.campusshop.dispatch.repository.S3Tests
+[INFO] Running de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Running de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+21:13:08.146 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [de.campusshop.dispatch.controller.ShipmentApiIntegrationTest]: ShipmentApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:13:08.199 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration de.campusshop.dispatch.DispatchApplication for test class de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-06T21:13:08.342Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Starting ShipmentApiIntegrationTest using Java 25.0.4.1 with PID 1102 (started by rakantotah in /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template)
+2026-12-06T21:13:08.342Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : The following 1 profile is active: "inmemory"
+2026-12-06T21:13:08.913Z  INFO 1102 --- [dispatch-manifest-hub] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T21:13:08.914Z  INFO 1102 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T21:13:08.917Z  INFO 1102 --- [dispatch-manifest-hub] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-06T21:13:08.920Z  INFO 1102 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 6 ms
+2026-12-06T21:13:08.952Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Started ShipmentApiIntegrationTest in 0.713 seconds (process running for 1.806)
+2026-12-06T21:13:09.094Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/0ffa4342-a4f9-418d-ae94-f4fd8803924e.json
+2026-12-06T21:13:09.111Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.service.ShipmentQueryService       : Deleted the shipment 0ffa4342-a4f9-418d-ae94-f4fd8803924e and the manifest manifests/200/0ffa4342-a4f9-418d-ae94-f4fd8803924e.json associated with it
+2026-12-06T21:13:09.115Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a and was given the key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/8848704e-dc5c-433d-9cad-6c3d03877dba.json
+2026-12-06T21:13:09.116Z ERROR 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a, but it already exists
+2026-12-06T21:13:09.122Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 2 and was given the key manifests/200/14943a66-a9d7-43f8-9e7a-2a219ad9f297.json
+2026-12-06T21:13:09.123Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 3 and was given the key manifests/200/400e5c87-593c-453a-9cc6-53c7c08d2a81.json
+2026-12-06T21:13:09.125Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 1 and was given the key manifests/200/195f85eb-4211-4b59-b58a-8d10b7e66244.json
+2026-12-06T21:13:09.134Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 20 and was given the key manifests/300/c762b9e9-3c53-4f66-95f4-acae7bb0771d.json
+2026-12-06T21:13:09.135Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 30 and was given the key manifests/300/c4dae9f1-c6dd-4ce1-9ab9-6317aca61bc0.json
+2026-12-06T21:13:09.136Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 10 and was given the key manifests/301/c3cc79c6-83eb-413a-b603-dd71d47fdbc4.json
+2026-12-06T21:13:09.137Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 40 and was given the key manifests/300/f0899e19-b2b7-4c56-bee8-96c57b51594e.json
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.036 s -- in de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+[INFO] Running de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in de.campusshop.dispatch.service.ShipmentQueryServiceTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+2026-12-06T21:13:09.173Z ERROR 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Tried to register manifest 321, but it already exists
+2026-12-06T21:13:09.175Z ERROR 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Managed to archive manifest 321, but the database write failed. Removing archive
+2026-12-06T21:13:09.177Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/af2ad752-729f-4ff3-8f60-9121b62e478b.json
+2026-12-06T21:13:09.196Z  INFO 1102 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Successfully registered manifest 321 and was given the key manifests/carrier123/110c6999-3ea2-4901-a897-38a8de2ede27.json
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+[INFO] Running de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DynamoTests.listByCarrierOrdersByDispatchDate:232 expected: <[3, 2, 1]> but was: <[1, 2, 3]>
+[INFO] 
+[ERROR] Tests run: 37, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.741 s
+[INFO] Finished at: 2026-12-06T21:13:09Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project dispatch-manifest-hub: There are test failures.
+[ERROR] 
+[ERROR] See /Users/rakantotah/Library/Mobile Documents/com~apple~CloudDocs/Uni Documents/Year 3/Semester 1/Informatics Large Practical/Coursework 2/template/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+  FAIL  the Maven build failed
